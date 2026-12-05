@@ -114,7 +114,8 @@ const LET='ABCDE';const perm=n=>shuf([...Array(n).keys()]),idn=n=>[...Array(n).k
 const same=(a,b)=>a.length==b.length&&a.every(x=>b.includes(x)),fmtA=a=>a.length?a.map(j=>LET[j]).join(' + '):'none',fmtD=(a,o)=>a.length?a.map(j=>o?o.indexOf(j):j).sort((x,y)=>x-y).map(d=>LET[d]).join(' + '):'none',srt=a=>a.slice().sort((x,y)=>x-y);
 let mxT=null;function mxHint(id){const e=$('#'+id);if(!e)return;e.textContent='Only 2 options can be correct. Clear one first.';clearTimeout(mxT);mxT=setTimeout(()=>{const f=$('#'+id);if(f)f.textContent=''},2500)}
 const YNH='<div class=ynh><span>Yes</span><span>No</span></div>';
-const PRT='Mark Yes or No for every option (0, 1 or 2 can be correct). If none are correct, mark them all No.';
+const PRT0='Mark Yes or No for every option (0, 1 or 2 can be correct). If none are correct, mark them all No.';
+const HK='progo_multi_hintn';function hintOn(){try{return +(localStorage.getItem(HK)||0)<2}catch(e){return true}}function hintBump(){try{localStorage.setItem(HK,String(+(localStorage.getItem(HK)||0)+1))}catch(e){}}function prtDiv(){return hintOn()?'<div class=pr>'+PRT0+'</div>':''}
 function ynHtml(q,j,y,n,reveal,yc,nc){const c=q[2].includes(j),iy=y.includes(j),inn=n.includes(j);let k='opt ynr',t='';
  if(reveal){if(c&&iy){k+=' right';t='correct'}else if(iy){k+=' wrong';t='not correct'}else if(c){k+=' wrong';t='correct – you missed it'}else if(!inn){k+=' wrong';t='not answered'}}
  const b=(on,isKey,lab,cl,mk)=>`<button class="ynb${on?' on':''}${reveal&&isKey?' key':''}" aria-label="${lab}"${reveal||!cl?' disabled':` onclick="${cl}"`}><span class=rc></span>${reveal?mk:''}</button>`;
@@ -248,14 +249,14 @@ function next(){clearTimeout(timer);const now=Date.now(),p=pool();stpRender();
   $('#card').innerHTML=`<div class=panel><b>Nothing due right now.</b><p>${soon?'Next card due in '+fmt(Math.max(MIN,soon-now))+'.':'All done!'}</p>${soon?'<button onclick="ahead()">Study ahead now</button>':''}</div>`;
   if(soon&&soon-now<DAY)timer=setTimeout(()=>{if(tabNow=='study')next()},soon-now+500);return}
  const q=Q(cur),s=S[cur];const tag=!s?'<span class=t1>new</span>':s.grad?'<span class=t3>review</span>':'<span class=t2>learning'+(mode=='quick'?' · '+(s.streak||0)+'/2':'')+'</span>';
- $('#card').innerHTML=`<div class=panel><div class=qh><span>${esc(q[0])}</span></div><div class=ico></div><div class=pr>${PRT}</div><div class=opts id=ops></div><div class=sbar id=sbar><button class=primary id=chk onclick="check()" disabled>Check answer</button><span id=sh class=hnt></span></div><div id=fb></div><div class=mark>(1 mark) ${tag}<span style=float:right>${cur.split('_')[0]}</span></div></div>`;drawOpts()}
+ $('#card').innerHTML=`<div class=panel><div class=qh><span>${esc(q[0])}</span></div><div class=ico></div>${prtDiv()}<div class=opts id=ops></div><div class=sbar id=sbar><button class=primary id=chk onclick="check()" disabled>Check answer</button><span id=sh class=hnt></span></div><div id=fb></div><div class=mark>(1 mark) ${tag}<span style=float:right>${cur.split('_')[0]}</span></div></div>`;drawOpts()}
 function foot(state){$('#nx').style.display=(mode=='quick')?'':'none';$('#nx').disabled=state!=1;$('#rate').style.display=(mode=='anki'&&state==1)?'flex':'none'}
 function ahead(){const p=pool().filter(id=>S[id]).sort((a,b)=>S[a].due-S[b].due);if(p[0]){S[p[0]].due=Date.now();next()}}
-function drawOpts(){const q=Q(cur),o=$('#ops');if(!o)return;o.innerHTML=YNH+sord.map(j=>ynHtml(q,j,pk,pkN,answered,`ynS(${j},1)`,`ynS(${j},0)`)).join('');if(!answered){const full=pk.length+pkN.length>=q[1].length,b=$('#chk'),s=$('#sh');if(b)b.disabled=!full;if(s)s.textContent=full?'':'Answer Yes or No for every option'}}
+function drawOpts(){const q=Q(cur),o=$('#ops');if(!o)return;o.innerHTML=YNH+sord.map(j=>ynHtml(q,j,pk,pkN,answered,`ynS(${j},1)`,`ynS(${j},0)`)).join('');if(!answered){const full=pk.length+pkN.length>=q[1].length,b=$('#chk'),s=$('#sh');if(b)b.disabled=!full;if(s)s.textContent=full||!hintOn()?'':'Answer Yes or No for every option'}}
 function ynS(j,v){if(answered||!cur||j>=Q(cur)[1].length)return;const r=ynNext(pk,pkN,j,v);if(!r)return mxHint('sh');pk=r[0];pkN=r[1];drawOpts()}
 function ynCyc(j){if(answered||!cur||j==null||j>=Q(cur)[1].length)return;if(pk.includes(j))ynS(j,0);else if(pkN.includes(j)){pkN=pkN.filter(x=>x!=j);drawOpts()}else ynS(j,1)}
 function fbDraw(){const q=Q(cur);$('#fb').innerHTML=`<div class=ansn>${ansNote(q,sord)}</div>${q[3]?`<div class=why>${esc(q[3])}</div>`:''}<div class="res ${lastOk?'g':'h'}">${fbWhen}</div>${fixLink(cur)}`}
-function check(){if(answered||!cur||pk.length+pkN.length<Q(cur)[1].length)return;const q=Q(cur),a=srt(pk),ok=same(a,q[2]);answered=true;lastOk=ok;wsAdd(cur,ok);pk=a;
+function check(){if(answered||!cur||pk.length+pkN.length<Q(cur)[1].length)return;hintBump();const q=Q(cur),a=srt(pk),ok=same(a,q[2]);answered=true;lastOk=ok;wsAdd(cur,ok);pk=a;
  $('#sbar').style.display='none';drawOpts();
  if(mode=='quick'){const s=quick(S[cur],ok);S[cur]=s;save();
   fbWhen=ok?(s.grad?(s.ivl==1?'Good → 1 day (done for today)':'Good → '+s.ivl+' days'):'Good → 10 min (1 more in a row to finish)'):'Hard → 6 min (needs 2 correct in a row)';
@@ -323,12 +324,12 @@ const exRes=(id,i)=>{const a=exA(i),d=X.dr&&X.dr[i];return{id,a,y:d?d.s:a,n:d?d.
 function exRender(){const x=X,q=Q(x.ids[x.i]),s=exSt(),rv=x.fb&&x.ans[x.i]!==undefined,ok=rv&&same(x.ans[x.i],q[2]);clk();
  const un=x.ids.filter((_,i)=>exA(i)===undefined).length;
  $('#examView').innerHTML=`<div class=nav>${x.ids.map((id,i)=>`<button class="nv${exA(i)!==undefined?' ans':''}${i==x.i?' cur':''}" onclick="exGo(${i})">${i+1}</button>`).join('')}</div>
- <div class=panel><div class=qh><span class=num>${x.i+1}.</span><span>${esc(q[0])}</span></div><div class=ico></div><div class=pr>${PRT}</div><div class=opts>${YNH}${xo(x,x.i).map(j=>ynHtml(q,j,s.y,s.n,rv,s.locked?'':`exYN(${j},1)`,s.locked?'':`exYN(${j},0)`)).join('')}</div>
+ <div class=panel><div class=qh><span class=num>${x.i+1}.</span><span>${esc(q[0])}</span></div><div class=ico></div>${prtDiv()}<div class=opts>${YNH}${xo(x,x.i).map(j=>ynHtml(q,j,s.y,s.n,rv,s.locked?'':`exYN(${j},1)`,s.locked?'':`exYN(${j},0)`)).join('')}</div>
  <div class=sbar>${x.fb&&!rv?`<button class=primary onclick="exCheck()" ${exFull(q,s.y,s.n)?'':'disabled'}>Check answer</button>`:''}<span id=sh class=hnt></span></div>${rv?`<div class=ansn>${ansNote(q,xo(x,x.i))}</div>${q[3]?`<div class=why>${esc(q[3])}</div>`:''}<div class="res ${ok?'g':'h'}">${ok?'Correct':'Wrong'}</div>`:''}<div class=mark>(1 mark)<span style=float:right>${x.ids[x.i].split('_')[0]}</span></div></div>
  <div class=exbtns><button onclick="exGo(${x.i-1})" ${x.i==0?'disabled':''}>‹ Previous</button><button onclick="exGo(${x.i+1})" ${x.i==x.ids.length-1?'disabled':''}>Next ›</button><button id=exq onclick="exQuit()">${qq?'Tap again – answers will not count':'Quit exam'}</button><button class=primary id=exfin onclick="exFinish()">${fin2?un+' not fully answered – tap again to finish':'Finish exam'}</button></div>`}
 function exGo(i){if(!X||X.done||i<0||i>=X.ids.length)return;X.i=i;qq=false;xsave();exRender()}
 function exSet(y,n){X.dr=X.dr||{};X.dr[X.i]={s:y,n:n};if(!X.fb){if(exFull(Q(X.ids[X.i]),y,n))X.ans[X.i]=srt(y);else delete X.ans[X.i]}qq=false;xsave();exRender()}
-function exYN(j,v){if(!X||X.done||j>=Q(X.ids[X.i])[1].length)return;const s=exSt();if(s.locked)return;const r=ynNext(s.y,s.n,j,v);if(!r)return mxHint('sh');exSet(r[0],r[1])}
+function exYN(j,v){if(!X||X.done||j>=Q(X.ids[X.i])[1].length)return;const s=exSt();if(s.locked)return;const r=ynNext(s.y,s.n,j,v);if(!r)return mxHint('sh');exSet(r[0],r[1]);if(r[0].length+r[1].length>=Q(X.ids[X.i])[1].length&&!s.hb){s.hb=1;hintBump()}}
 function exCyc(j){if(j==null||!X||X.done)return;const s=exSt();if(s.locked)return;if(s.y.includes(j))exYN(j,0);else if(s.n.includes(j))exSet(s.y,s.n.filter(x=>x!=j));else exYN(j,1)}
 function exCheck(){if(!X||X.done)return;const s=exSt();if(s.locked||!exFull(Q(X.ids[X.i]),s.y,s.n))return;X.ans[X.i]=srt(s.y);qq=false;xsave();exRender()}
 function exQuit(){if(!X||X.done)return;if(Object.keys(X.ans).length&&!qq){qq=true;exRender();return}X=null;qq=false;xsave();exHome()}

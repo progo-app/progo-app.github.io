@@ -1,4 +1,4 @@
-const V='progo-v18';
+const V='progo-v19';
 const CORE=['./','./index.html','./icon.svg','./r-192.png','./sync.js','./r-favicon.svg','./biology1-ct2/','./biology1-ct2/manifest.webmanifest','./microbiology2-ct/','./microbiology2-ct/manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
