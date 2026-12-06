@@ -63,7 +63,7 @@ async function doSignUp(u,p){
 /* ---------- automatic saving while signed in ---------- */
 var busy=false,lastMsg='';
 function status(t){lastMsg=t;var e=document.querySelectorAll('.pgx-status');for(var i=0;i<e.length;i++)e[i].textContent=t}
-function lostPin(){s(K.acct,'');rm(K.pin);refreshPanels();openPopup('signin','Your PIN was changed. Sign in again with your new PIN.')}
+function lostPin(){s(K.acct,'');rm(K.pin);refreshPanels();openPopup('signin','Your username or PIN was changed. Sign in again.')}
 async function push(keep){
  if(!signedIn()||busy)return;busy=true;
  try{var loc=mine(),meta=getMeta(),apps=Object.keys(loc).filter(function(a){return !meta[a]||meta[a].h!==hash(ser(loc[a]))});
@@ -109,6 +109,11 @@ var CSS='#pgx-ov{position:fixed;inset:0;background:rgba(10,20,35,.55);display:fl
 '#pgx-nudge{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#fff;color:#222;border:1px solid #c8ced6;border-left:4px solid #295f99;border-radius:3px;box-shadow:0 4px 16px rgba(0,0,0,.2);padding:12px 14px;max-width:380px;width:calc(100% - 32px);font:13px/1.4 Arial,Helvetica,sans-serif;z-index:2147482000}'+
 '#pgx-nudge .a{display:flex;gap:8px;margin-top:8px;justify-content:flex-end}#pgx-nudge button{padding:5px 10px;border-radius:3px;font:inherit;font-size:12px;cursor:pointer}#pgx-nudge .y{background:#295f99;color:#fff;border:0}#pgx-nudge .n{background:transparent;color:#666;border:1px solid #c8ced6}'+
 '.pgx-panel .pgx-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pgx-panel button{padding:8px 14px}.pgx-status{font-size:13px;color:#666;margin-top:6px}'+
+'.pgx-kv{border-collapse:collapse;margin:4px 0 8px}.pgx-kv td{padding:4px 12px 4px 0;vertical-align:middle}.pgx-kv td:first-child{color:#666}.pgx-kv button{padding:4px 10px}'+
+'.pgx-form{border:1px solid #c8ced6;border-radius:4px;padding:10px;margin:8px 0;max-width:340px}.pgx-form label{display:block;font-size:12px;color:#666;margin:6px 0 3px}.pgx-form input{width:100%;padding:7px 8px;border:1px solid #c8ced6;border-radius:3px;font-size:16px;font-family:inherit;box-sizing:border-box}'+
+'#pgx-acc{position:fixed;inset:0;background:rgba(10,20,35,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2147482500}#pgx-acard{background:#fff;color:#222;width:100%;max-width:440px;border-radius:4px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-height:calc(100vh - 32px);overflow-y:auto}'+
+'#pgx-ahead{background:#295f99;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}#pgx-ahead button{background:none!important;border:0!important;color:#fff!important;font-size:18px;cursor:pointer;padding:0 4px}.pgx-abody{padding:14px 16px}.pgx-abody h3{display:none}'+
+'html.dark #pgx-acard{background:#1f252d;color:#e6e9ee}html.dark .pgx-form{border-color:#3a434f}html.dark .pgx-form input{background:#161b21;color:#e6e9ee;border-color:#3a434f}html.dark .pgx-kv td:first-child,html.dark .pgx-form label{color:#9aa4b1}'+
 'html.dark #pgx-card,html.dark #pgx-nudge{background:#1f252d;color:#e6e9ee;border-color:#3a434f}html.dark #pgx-tabs{border-color:#3a434f}html.dark #pgx-tabs button{background:#262d36;color:#9aa4b1}html.dark #pgx-tabs button.on{background:#1f252d;color:#e6e9ee}'+
 'html.dark .pgx-b input{background:#161b21;color:#e6e9ee;border-color:#3a434f}html.dark .pgx-b label,html.dark .pgx-hint,html.dark #pgx-foot,html.dark .pgx-note,html.dark .pgx-status{color:#9aa4b1}html.dark .pgx-note{background:#262d36}html.dark #pgx-foot{border-color:#3a434f}'+
 '#pgx-ov .pgx-btn,html.dark #pgx-ov .pgx-btn{background:#295f99!important;color:#fff!important;border:0!important}#pgx-nudge .y,html.dark #pgx-nudge .y{background:#295f99!important;color:#fff!important;border:0!important}'+
@@ -173,15 +178,52 @@ function nudge(){build();var n=document.createElement('div');n.id='pgx-nudge';
 
 /* ---------- account panel (hub + each subject's Guide) ---------- */
 var panels=[];
-function refreshPanels(){panels.forEach(function(box){
- if(signedIn()){box.innerHTML='<h3 style="margin-top:0">Your account</h3><p>Signed in as <b>'+esc(g(K.user))+'</b>. Your progress in every subject saves online automatically, so you can carry on on any device.</p>'+
+function signedInPanel(box){
+ var u=g(K.user),p=g(K.pin)||'';
+ box.innerHTML='<h3 style="margin-top:0">Your account</h3><p>Your progress in every subject saves online automatically, so you can carry on on any device.</p>'+
+  '<table class=pgx-kv><tr><td>Username</td><td><b>'+esc(u)+'</b></td><td><button class=pgx-eu>Change</button></td></tr>'+
+  '<tr><td>PIN</td><td><b class=pgx-pv>'+'•'.repeat(p.length)+'</b></td><td><button class=pgx-sh>Show</button> <button class=pgx-ep>Change</button></td></tr></table>'+
+  '<div class="pgx-form pgx-hide pgx-fu"><label>New username</label><input class=pgx-nu maxlength=20 autocapitalize=off spellcheck=false><div class=pgx-acts><button class=pgx-su2>Save username</button><button class=pgx-cx>Cancel</button></div></div>'+
+  '<div class="pgx-form pgx-hide pgx-fp"><label>New 4-digit PIN</label><input class="pgx-np pgx-pin2" type=password inputmode=numeric maxlength=4 autocomplete=new-password><label>Confirm new PIN</label><input class="pgx-np2 pgx-pin2" type=password inputmode=numeric maxlength=4 autocomplete=new-password><div class=pgx-acts><button class=pgx-sp2>Save PIN</button><button class=pgx-cx>Cancel</button></div></div>'+
   '<div class=pgx-acts><button class=pgx-sync>Save now</button><button class=pgx-out>Sign out</button></div><div class=pgx-status>'+esc(lastMsg)+'</div>';
-  box.querySelector('.pgx-sync').onclick=async function(){status('Saving…');await push();if(lastMsg==='Saving…')status('All progress saved online.')};
-  box.querySelector('.pgx-out').onclick=async function(){await push();s(K.acct,'');rm(K.pin);rm(K.meta);refreshPanels();openPopup('signin')}}
+ var q=function(c){return box.querySelector('.'+c)},shown=false;
+ box.querySelectorAll('.pgx-pin2').forEach(function(i){i.addEventListener('input',function(){i.value=i.value.replace(/\D/g,'').slice(0,4)})});
+ function form(which){q('pgx-fu').classList.toggle('pgx-hide',which!=='u');q('pgx-fp').classList.toggle('pgx-hide',which!=='p');
+  var f=which==='u'?q('pgx-nu'):which==='p'?q('pgx-np'):null;if(f){f.value=which==='u'?u:'';f.focus()}}
+ q('pgx-sh').onclick=function(){shown=!shown;q('pgx-pv').textContent=shown?p:'•'.repeat(p.length);this.textContent=shown?'Hide':'Show'};
+ q('pgx-eu').onclick=function(){form('u')};q('pgx-ep').onclick=function(){form('p')};
+ box.querySelectorAll('.pgx-cx').forEach(function(b){b.onclick=function(){form('')}});
+ q('pgx-su2').onclick=async function(){var nu=q('pgx-nu').value.trim().toLowerCase();
+  if(!/^[a-z0-9_]{3,20}$/.test(nu))return status('Username must be 3–20 letters, numbers or _.');
+  if(nu===u)return form('');
+  await push();status('Saving…');var r=await rpc('progo_rename',{u:u,p:p,newu:nu});
+  if(!r.ok)return status(wrongPin(r.msg)?'Your PIN no longer matches. Sign out and sign in again.':r.msg);
+  s(K.user,nu);status('Username changed to "'+nu+'". Use it to sign in on your other devices.');refreshPanels()};
+ q('pgx-sp2').onclick=async function(){var a=q('pgx-np').value,b=q('pgx-np2').value;
+  if(a.length!==4)return status('Enter a 4-digit PIN.');if(a!==b)return status("PINs don't match.");
+  if(a===p)return form('');
+  status('Saving…');var r=await rpc('progo_change_pin',{u:u,p:p,newp:a});
+  if(!r.ok)return status(wrongPin(r.msg)?'Your PIN no longer matches. Sign out and sign in again.':r.msg);
+  s(K.pin,a);status('PIN changed. Use the new PIN to sign in on your other devices.');refreshPanels()};
+ q('pgx-sync').onclick=async function(){status('Saving…');await push();if(lastMsg==='Saving…')status('All progress saved online.')};
+ q('pgx-out').onclick=async function(){await push();s(K.acct,'');rm(K.pin);rm(K.meta);closeAccount();refreshPanels();openPopup('signin')}}
+function refreshPanels(){panels.forEach(function(box){
+ if(signedIn())signedInPanel(box);
  else{box.innerHTML='<h3 style="margin-top:0">Your account</h3><p>You\'re using PROGO as a guest, so your progress is saved on this device only. Sign in or create a free account to save it online and use it on any device.</p>'+
   '<div class=pgx-acts><button class=pgx-in>Sign in</button><button class=pgx-new>Create account</button></div>';
-  box.querySelector('.pgx-in').onclick=function(){openPopup('signin')};box.querySelector('.pgx-new').onclick=function(){openPopup('signup')}}
- box.classList.add('pgx-panel')})}
+  box.querySelector('.pgx-in').onclick=function(){closeAccount();openPopup('signin')};box.querySelector('.pgx-new').onclick=function(){closeAccount();openPopup('signup')}}
+ box.classList.add('pgx-panel')});
+ var ab=document.getElementById('pgx-accbtn');if(ab)ab.textContent=signedIn()?'👤 '+g(K.user):'👤 Sign in'}
+
+/* account window, opened from the top bar on subject pages */
+var acc=null;
+function openAccount(){if(!signedIn()){openPopup('signin');return}
+ if(!acc){acc=document.createElement('div');acc.id='pgx-acc';acc.className='pgx-hide';
+  acc.innerHTML='<div id=pgx-acard><div id=pgx-ahead><b>Your account</b><button id=pgx-ax aria-label=Close>✕</button></div><div class=pgx-abody></div></div>';
+  document.body.appendChild(acc);acc.addEventListener('click',function(e){if(e.target===acc)closeAccount()});
+  document.getElementById('pgx-ax').onclick=closeAccount;panels.push(acc.querySelector('.pgx-abody'))}
+ refreshPanels();acc.classList.remove('pgx-hide')}
+function closeAccount(){if(acc)acc.classList.add('pgx-hide')}
 
 /* ---------- visit count (one per page per browser tab session; feeds the daily Discord report) ---------- */
 function logVisit(){
@@ -198,7 +240,8 @@ function homeButton(){
  var hub=new window.URL('../',location.href).href;
  var b=document.createElement('button');b.id='pgx-home';b.textContent='‹ All subjects';b.title='Back to all subjects';
  b.onclick=function(){location.href=hub};br.parentNode.insertBefore(b,br);
- br.style.cursor='pointer';br.title='All subjects';br.onclick=b.onclick}
+ br.style.cursor='pointer';br.title='All subjects';br.onclick=b.onclick;
+ var a=document.createElement('button');a.id='pgx-accbtn';a.onclick=openAccount;br.parentNode.insertBefore(a,br.nextSibling)}
 
 function start(){
  logVisit();homeButton();
