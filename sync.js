@@ -183,7 +183,17 @@ function refreshPanels(){panels.forEach(function(box){
   box.querySelector('.pgx-in').onclick=function(){openPopup('signin')};box.querySelector('.pgx-new').onclick=function(){openPopup('signup')}}
  box.classList.add('pgx-panel')})}
 
+/* ---------- visit count (one per page per browser tab session; feeds the daily Discord report) ---------- */
+function logVisit(){
+ try{var app=(location.pathname.split('/').filter(Boolean)[0]||'hub').slice(0,60);if(/\.html?$/.test(app))app='hub';
+  var sk='progo_visit:'+app;if(sessionStorage.getItem(sk))return;sessionStorage.setItem(sk,'1');
+  var did=g('progo_did');if(!did){did=Math.random().toString(36).slice(2,12)+Date.now().toString(36);s('progo_did',did)}
+  var ua=navigator.userAgent||'',dev=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'Mac':'Other';
+  fetch(URL+'/rest/v1/progo_visits',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+   body:JSON.stringify({app:app,device:dev,did:did.slice(0,40),signed_in:!!signedIn()}),keepalive:true}).catch(function(){})}catch(e){}}
+
 function start(){
+ logVisit();
  var b=document.getElementById('progo-sync');if(b)panels.push(b);
  build();refreshPanels();
  var a=g(K.acct);

@@ -1,4 +1,4 @@
-const V='progo-v27';
+const V='progo-v28';
 const CORE=['./','./index.html','./icon.svg','./r-192.png','./sync.js','./r-favicon.svg','./biology1-ct2/','./first-aid/','./biology1-ct2/manifest.webmanifest','./microbiology2-ct/','./microbiology2-ct/manifest.webmanifest','./physiology1-blood/','./physiology1-blood/manifest.webmanifest','./physiology1-cvs/','./physiology1-cvs/manifest.webmanifest','./physiology1-respiration/','./physiology1-respiration/manifest.webmanifest','./pathophysiology1-ct2/','./pathophysiology1-ct2/manifest.webmanifest','./surgery-prop/','./surgery-prop/manifest.webmanifest','./internal-prop/','./internal-prop/manifest.webmanifest','./pathoanatomy1-ct1/','./pathoanatomy1-ct1/manifest.webmanifest','./pathoanatomy1-ct2/','./pathoanatomy1-ct2/manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
