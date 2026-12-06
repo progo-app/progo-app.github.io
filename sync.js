@@ -192,8 +192,16 @@ function logVisit(){
   fetch(URL+'/rest/v1/progo_visits',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
    body:JSON.stringify({app:app,device:dev,did:did.slice(0,40),signed_in:!!signedIn()}),keepalive:true}).catch(function(){})}catch(e){}}
 
+/* ---------- "All subjects" button on subject pages ---------- */
+function homeButton(){
+ var br=document.querySelector('.top .brand');if(!br||document.getElementById('pgx-home'))return;
+ var hub=new window.URL('../',location.href).href;
+ var b=document.createElement('button');b.id='pgx-home';b.textContent='‹ All subjects';b.title='Back to all subjects';
+ b.onclick=function(){location.href=hub};br.parentNode.insertBefore(b,br);
+ br.style.cursor='pointer';br.title='All subjects';br.onclick=b.onclick}
+
 function start(){
- logVisit();
+ logVisit();homeButton();
  var b=document.getElementById('progo-sync');if(b)panels.push(b);
  build();refreshPanels();
  var a=g(K.acct);
