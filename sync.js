@@ -1,34 +1,196 @@
-/* PROGO progress sync: one username + PIN keeps progress for every subject. */
+/* PROGO accounts: one username + PIN keeps progress for every subject, saved online automatically.
+   Shows a sign in / create account / guest popup the first time a device opens any PROGO page. */
 (function(){
 var URL='https://xfiqxgmlespbsjtixlwp.supabase.co',KEY='sb_publishable_UF8zB136KK_fF0F66xqjWQ_dKUuGtof';
 var SKIP=/:(firstopen_sent|reported|progo_tab|sync_user)$/;
+var K={acct:'progo_acct',user:'progo_sync_user',pin:'progo_sync_pin',meta:'progo_sync_meta',opens:'progo_guest_opens'};
+function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function rm(k){try{localStorage.removeItem(k)}catch(e){}}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function mine(){var g={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),m=/^([a-z0-9]+):/.exec(k||'');if(!m||SKIP.test(k))continue;(g[m[1]]=g[m[1]]||{})[k]=localStorage.getItem(k)}return g}
+
+/* ---------- progress data ---------- */
+function mine(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),m=/^([a-z0-9]+):/.exec(k||'');if(!m||SKIP.test(k))continue;(o[m[1]]=o[m[1]]||{})[k]=localStorage.getItem(k)}return o}
+function ser(o){var r={};Object.keys(o||{}).sort().forEach(function(k){r[k]=o[k]});return JSON.stringify(r)}
+function hash(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+'.'+t.length}
+function apply(o){for(var k in o){if(/^[a-z0-9]+:/.test(k)&&!SKIP.test(k)&&typeof o[k]==='string')s(k,o[k])}}
+function getMeta(){try{return JSON.parse(g(K.meta)||'{}')||{}}catch(e){return{}}}
+function setMeta(m){s(K.meta,JSON.stringify(m))}
 function b64(u){var t='';for(var i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t)}
-async function zip(s){var st=new Blob([new TextEncoder().encode(s)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'Z:'+b64(new Uint8Array(await new Response(st).arrayBuffer()))}
+async function zip(t){var st=new Blob([new TextEncoder().encode(t)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'Z:'+b64(new Uint8Array(await new Response(st).arrayBuffer()))}
 async function unzip(c){if(c.indexOf('Z:')!==0)return c;var t=atob(c.slice(2)),u=Uint8Array.from(t,function(ch){return ch.charCodeAt(0)});return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
-async function rpc(fn,o,say){if(navigator.onLine===false){say('You are offline. Try again when you have a connection.');return null}
- try{var r=await fetch(URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(o)});if(!r.ok){say('Could not reach the server. Try again later.');return null}return await r.json()}catch(e){say('Could not reach the server. Try again later.');return null}}
-function mount(box){
- var u0='';try{u0=localStorage.getItem('progo_sync_user')||''}catch(e){}
- box.innerHTML='<h3 style="margin-top:0">Save your progress online</h3><p>Pick a username and a PIN and press <b>Save</b>. It saves your progress in <b>every subject</b> on this device. On another phone or computer, enter the same username and PIN and press <b>Load</b> to get all of it back.</p>'+
- '<div class=row style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"><input id=psu placeholder="username (3-20 letters/numbers)" maxlength=20 autocomplete=username autocapitalize=off style="flex:1;min-width:150px;padding:8px;border:1px solid #ccc;border-radius:4px;font:inherit"><input id=psp type=password inputmode=numeric placeholder="PIN (4-12 digits)" maxlength=12 autocomplete=current-password style="width:150px;padding:8px;border:1px solid #ccc;border-radius:4px;font:inherit"></div>'+
- '<div class=row style="display:flex;gap:8px;flex-wrap:wrap"><button id=pss style="padding:8px 14px">Save progress</button><button id=psl style="padding:8px 14px">Load progress</button></div><div id=psm style="margin-top:8px"></div>';
- var $=function(i){return box.querySelector('#'+i)};$('psu').value=u0;
- function say(t,ok){$('psm').innerHTML='<div style="padding:8px 10px;border-radius:4px;border:1px solid '+(ok?'#d6e9c6':'#ddd')+';background:'+(ok?'#dff0d8':'#f6f6f6')+';color:'+(ok?'#3c763d':'#333')+'">'+esc(t)+'</div>'}
- function cred(){var u=$('psu').value.trim().toLowerCase(),p=$('psp').value.trim();if(!/^[a-z0-9_.-]{3,20}$/.test(u)){say('Username must be 3-20 letters, numbers, dots, dashes or underscores.');return null}if(!/^[0-9]{4,12}$/.test(p)){say('PIN must be 4-12 digits.');return null}return{u:u,p:p}}
- $('pss').onclick=async function(){var c=cred();if(!c)return;var g=mine(),names=Object.keys(g);if(!names.length)return say('There is no progress on this device yet. Study a few questions first.');say('Saving...');
-  var items=[];for(var i=0;i<names.length;i++)items.push({app:names[i],data:await zip(JSON.stringify(g[names[i]]))});
-  var r=await rpc('progo_sync_save_many',{u:c.u,p:c.p,items:items},say);if(!r)return;if(!r.ok)return say(r.msg);try{localStorage.setItem('progo_sync_user',c.u)}catch(e){}
-  say('Saved '+names.length+' subject'+(names.length>1?'s':'')+' online as "'+c.u+'". Use the same username and PIN on another device and press Load.',1)};
- var armed=false;
- $('psl').onclick=async function(){var c=cred();if(!c)return;var have=Object.keys(mine()).length;
-  if(have&&!armed){armed=true;setTimeout(function(){armed=false},6000);return say('Loading replaces the progress saved here for the subjects stored online. Press Load again to continue.')}
-  armed=false;say('Loading...');var r=await rpc('progo_sync_load_all',{u:c.u,p:c.p},say);if(!r)return;if(!r.ok)return say(r.msg);
-  if(!r.items||!r.items.length)return say('No saved progress for this username yet.');
-  var n=0;try{for(var i=0;i<r.items.length;i++){var o=JSON.parse(await unzip(r.items[i].data));for(var k in o){if(/^[a-z0-9]+:/.test(k)&&!SKIP.test(k)&&typeof o[k]==='string')localStorage.setItem(k,o[k])}n++}}catch(e){return say('The saved data is damaged.')}
-  try{localStorage.setItem('progo_sync_user',c.u)}catch(e){}
-  say('Loaded '+n+' subject'+(n>1?'s':'')+' for "'+c.u+'". Reloading...',1);setTimeout(function(){location.reload()},900)};
+async function rpc(fn,o,keep){
+ if(navigator.onLine===false)return{ok:false,net:1,msg:'You are offline. Try again when you have a connection.'};
+ try{var body=JSON.stringify(o);var r=await fetch(URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:body,keepalive:!!keep&&body.length<60000});
+  if(!r.ok)return{ok:false,net:1,msg:'Could not reach the server. Try again later.'};return await r.json()}
+ catch(e){return{ok:false,net:1,msg:'Could not reach the server. Try again later.'}}}
+async function itemsFor(loc,apps){var it=[];for(var i=0;i<apps.length;i++)it.push({app:apps[i],data:await zip(JSON.stringify(loc[apps[i]]))});return it}
+function signedIn(){return g(K.acct)==='user'&&g(K.user)&&g(K.pin)}
+function wrongPin(m){return /wrong/i.test(m||'')}
+
+/* Take what is online for this account and combine it with what is on this device.
+   For a subject that exists in both places, the copy with more saved progress wins. */
+async function merge(u,p,items){
+ var loc=mine(),meta={},changed=false,up=[];
+ for(var i=0;i<items.length;i++){var it=items[i],data;try{data=JSON.parse(await unzip(it.data))}catch(e){continue}
+  var sv=ser(data),lv=loc[it.app]?ser(loc[it.app]):'';
+  if(lv.length>sv.length){up.push(it.app);meta[it.app]={at:it.at}}
+  else if(lv!==sv){apply(data);changed=true;meta[it.app]={at:it.at}}
+  else meta[it.app]={at:it.at};
+  delete loc[it.app]}
+ Object.keys(loc).forEach(function(a){up.push(a)});
+ var now=mine();
+ var upOk=true;
+ if(up.length){var r=await rpc('progo_sync_save_many',{u:u,p:p,items:await itemsFor(now,up)});if(!r.ok&&!r.net)return r;upOk=!!r.ok}
+ Object.keys(now).forEach(function(a){meta[a]=meta[a]||{};if(upOk||up.indexOf(a)<0)meta[a].h=hash(ser(now[a]))});
+ setMeta(meta);return{ok:true,changed:changed}}
+
+function remember(u,p){s(K.user,u);s(K.pin,p);s(K.acct,'user')}
+
+async function doSignIn(u,p){
+ var r=await rpc('progo_sync_load_all',{u:u,p:p});if(!r.ok)return r;
+ var m=await merge(u,p,r.items||[]);if(!m.ok)return m;remember(u,p);return m}
+
+async function doSignUp(u,p){
+ var r=await rpc('progo_sync_load_all',{u:u,p:p});
+ if(r.ok){var m=await merge(u,p,r.items||[]);if(!m.ok)return m;remember(u,p);m.existing=1;return m}
+ if(r.net)return r;
+ var loc=mine(),apps=Object.keys(loc);
+ var c=await rpc('progo_sync_save_many',{u:u,p:p,items:await itemsFor(loc,apps)});
+ if(!c.ok)return wrongPin(c.msg)?{ok:false,msg:'That username is taken. Try another.'}:c;
+ var meta={};apps.forEach(function(a){meta[a]={h:hash(ser(loc[a]))}});setMeta(meta);remember(u,p);return{ok:true,created:1}}
+
+/* ---------- automatic saving while signed in ---------- */
+var busy=false,lastMsg='';
+function status(t){lastMsg=t;var e=document.querySelectorAll('.pgx-status');for(var i=0;i<e.length;i++)e[i].textContent=t}
+function lostPin(){s(K.acct,'');rm(K.pin);refreshPanels();openPopup('signin','Your PIN was changed. Sign in again with your new PIN.')}
+async function push(keep){
+ if(!signedIn()||busy)return;busy=true;
+ try{var loc=mine(),meta=getMeta(),apps=Object.keys(loc).filter(function(a){return !meta[a]||meta[a].h!==hash(ser(loc[a]))});
+  if(!apps.length)return;
+  var r=await rpc('progo_sync_save_many',{u:g(K.user),p:g(K.pin),items:await itemsFor(loc,apps)},keep);
+  if(r.ok){apps.forEach(function(a){meta[a]=meta[a]||{};meta[a].h=hash(ser(loc[a]))});setMeta(meta);status('All progress saved online.')}
+  else if(wrongPin(r.msg))lostPin();
+  else status('Not saved yet (no connection). It will retry automatically.')}
+ finally{busy=false}}
+async function pull(){
+ if(!signedIn())return;
+ var r=await rpc('progo_sync_load_all',{u:g(K.user),p:g(K.pin)});
+ if(!r.ok){if(wrongPin(r.msg))lostPin();return}
+ var loc=mine(),meta=getMeta(),applied=[];
+ for(var i=0;i<(r.items||[]).length;i++){var it=r.items[i],m=meta[it.app]||(meta[it.app]={});
+  if(m.at===it.at)continue;
+  var data;try{data=JSON.parse(await unzip(it.data))}catch(e){continue}
+  var h=hash(ser(data)),lh=loc[it.app]?hash(ser(loc[it.app])):null;
+  if(h===lh){m.h=h;m.at=it.at;continue}
+  if(!lh||lh===m.h){apply(data);applied.push(it.app);m.at=it.at}  // changed on another device only: take it
+  else m.at=it.at;                                                // changed here too: keep this device's copy
+ }
+ if(applied.length){var now=mine();applied.forEach(function(a){meta[a].h=hash(ser(now[a]||{}))})}
+ setMeta(meta);
+ var last=0;try{last=+sessionStorage.getItem('progo_pull_reload')||0}catch(e){}
+ if(applied.length&&Date.now()-last>15000){try{sessionStorage.setItem('progo_pull_reload',Date.now())}catch(e){}location.reload();return}
+ push()}
+
+/* ---------- popup ---------- */
+var CSS='#pgx-ov{position:fixed;inset:0;background:rgba(10,20,35,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2147483000;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4}'+
+'#pgx-ov *{box-sizing:border-box}#pgx-card{background:#fff;color:#222;width:100%;max-width:360px;border-radius:4px;box-shadow:0 8px 30px rgba(0,0,0,.35);overflow:hidden;max-height:calc(100vh - 32px);overflow-y:auto}'+
+'#pgx-head{background:#295f99;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}#pgx-logo{width:34px;height:34px;background:#fff;color:#295f99;border-radius:3px;display:flex;align-items:center;justify-content:center;font-family:Georgia,"Times New Roman",serif;font-size:24px;font-weight:bold;flex:none}'+
+'#pgx-head .t{font-size:18px;font-weight:bold;letter-spacing:.5px}#pgx-head .s{font-size:12px;opacity:.85}'+
+'#pgx-tabs{display:flex;border-bottom:1px solid #c8ced6}#pgx-tabs button{flex:1;padding:10px;border:0;background:#f3f5f8;color:#666;cursor:pointer;font:inherit;font-size:13px;border-bottom:2px solid transparent;border-radius:0}#pgx-tabs button.on{background:#fff;color:#222;font-weight:bold;border-bottom-color:#295f99}'+
+'.pgx-b{padding:16px}.pgx-b label{display:block;font-size:12px;color:#666;margin:10px 0 4px}.pgx-b input{width:100%;padding:7px 8px;border:1px solid #c8ced6;border-radius:3px;font-size:16px;background:#fff;color:#222;font-family:inherit}'+
+'.pgx-b input:focus{outline:none;border-color:#295f99;box-shadow:0 0 0 2px rgba(41,95,153,.2)}.pgx-pin{letter-spacing:6px;font-family:monospace!important}'+
+'.pgx-hint{font-size:11px;margin-top:4px;min-height:14px;color:#666}.pgx-hint.bad{color:#c62828}.pgx-hint.ok{color:#2e7d32}'+
+'.pgx-btn{width:100%;margin-top:14px;padding:9px;background:#295f99;color:#fff;border:0;border-radius:3px;font:inherit;font-size:14px;cursor:pointer}.pgx-btn:disabled{opacity:.5;cursor:default}'+
+'.pgx-err{color:#c62828;font-size:12px;margin-top:8px;min-height:16px}.pgx-info{background:#eef3f9;border-radius:3px;padding:8px 10px;font-size:12px;color:#295f99;margin-bottom:4px}'+
+'.pgx-link{background:none;border:0;color:#295f99;cursor:pointer;font:inherit;font-size:12px;padding:0;text-decoration:underline}.pgx-row{display:flex;justify-content:flex-end;margin-top:6px}'+
+'.pgx-note{font-size:12px;color:#666;line-height:1.45;background:#f3f5f8;border-radius:3px;padding:10px;margin-top:8px}'+
+'#pgx-foot{border-top:1px solid #c8ced6;padding:12px 16px;text-align:center;font-size:12px;color:#666}#pgx-foot .pgx-link{font-size:13px}.pgx-hide{display:none!important}'+
+'#pgx-nudge{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#fff;color:#222;border:1px solid #c8ced6;border-left:4px solid #295f99;border-radius:3px;box-shadow:0 4px 16px rgba(0,0,0,.2);padding:12px 14px;max-width:380px;width:calc(100% - 32px);font:13px/1.4 Arial,Helvetica,sans-serif;z-index:2147482000}'+
+'#pgx-nudge .a{display:flex;gap:8px;margin-top:8px;justify-content:flex-end}#pgx-nudge button{padding:5px 10px;border-radius:3px;font:inherit;font-size:12px;cursor:pointer}#pgx-nudge .y{background:#295f99;color:#fff;border:0}#pgx-nudge .n{background:transparent;color:#666;border:1px solid #c8ced6}'+
+'.pgx-panel .pgx-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pgx-panel button{padding:8px 14px}.pgx-status{font-size:13px;color:#666;margin-top:6px}'+
+'html.dark #pgx-card,html.dark #pgx-nudge{background:#1f252d;color:#e6e9ee;border-color:#3a434f}html.dark #pgx-tabs{border-color:#3a434f}html.dark #pgx-tabs button{background:#262d36;color:#9aa4b1}html.dark #pgx-tabs button.on{background:#1f252d;color:#e6e9ee}'+
+'html.dark .pgx-b input{background:#161b21;color:#e6e9ee;border-color:#3a434f}html.dark .pgx-b label,html.dark .pgx-hint,html.dark #pgx-foot,html.dark .pgx-note,html.dark .pgx-status{color:#9aa4b1}html.dark .pgx-note{background:#262d36}html.dark #pgx-foot{border-color:#3a434f}'+
+'#pgx-ov .pgx-btn,html.dark #pgx-ov .pgx-btn{background:#295f99!important;color:#fff!important;border:0!important}#pgx-nudge .y,html.dark #pgx-nudge .y{background:#295f99!important;color:#fff!important;border:0!important}'+
+'html.dark .pgx-link{color:#7fa8d6}html.dark .pgx-info{background:#262d36;color:#9cc0e6}html.dark .pgx-err,html.dark .pgx-hint.bad{color:#ef5350}html.dark .pgx-hint.ok{color:#66bb6a}';
+
+var ov=null;
+function build(){
+ if(ov)return;var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+ ov=document.createElement('div');ov.id='pgx-ov';ov.className='pgx-hide';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+ ov.innerHTML='<div id=pgx-card><div id=pgx-head><div id=pgx-logo>R</div><div><div class=t>PROGO</div><div class=s>Practice exams for LF UPJŠ students</div></div></div>'+
+ '<div id=pgx-tabs><button data-t=signin>Sign in</button><button data-t=signup>Create account</button></div>'+
+ '<div class=pgx-b id=pgx-signin><div class="pgx-info pgx-hide" id=pgx-msg></div><label for=pgx-su>Username</label><input id=pgx-su autocomplete=username autocapitalize=off spellcheck=false maxlength=20>'+
+ '<label for=pgx-sp>PIN</label><input id=pgx-sp class=pgx-pin type=password inputmode=numeric maxlength=12 autocomplete=current-password>'+
+ '<div class=pgx-row><button class=pgx-link id=pgx-fg>Forgot PIN?</button></div><div class="pgx-note pgx-hide" id=pgx-fgn>Message Omar with your username and he\'ll reset your PIN for you. Your progress stays saved.</div>'+
+ '<button class=pgx-btn id=pgx-sb>Sign in</button><div class=pgx-err id=pgx-se></div></div>'+
+ '<div class="pgx-b pgx-hide" id=pgx-signup><label for=pgx-cu>Choose a username</label><input id=pgx-cu autocapitalize=off spellcheck=false maxlength=20><div class=pgx-hint id=pgx-cuh>3–20 letters, numbers or _</div>'+
+ '<label for=pgx-cp>Choose a 4-digit PIN</label><input id=pgx-cp class=pgx-pin type=password inputmode=numeric maxlength=4 autocomplete=new-password>'+
+ '<label for=pgx-cp2>Confirm PIN</label><input id=pgx-cp2 class=pgx-pin type=password inputmode=numeric maxlength=4 autocomplete=new-password><div class=pgx-hint id=pgx-cph></div>'+
+ '<button class=pgx-btn id=pgx-cb disabled>Create account</button><div class=pgx-err id=pgx-ce></div></div>'+
+ '<div id=pgx-foot><button class=pgx-link id=pgx-gu>Continue as guest</button><br><span style="font-size:11px">Guest progress is saved on this device only.</span></div></div>';
+ document.body.appendChild(ov);
+ var $=function(i){return document.getElementById(i)};
+ ov.querySelectorAll('#pgx-tabs button').forEach(function(b){b.onclick=function(){tab(b.getAttribute('data-t'))}});
+ ov.querySelectorAll('.pgx-pin').forEach(function(i){i.addEventListener('input',function(){var mx=+i.getAttribute('maxlength');i.value=i.value.replace(/\D/g,'').slice(0,mx)})});
+ $('pgx-fg').onclick=function(){$('pgx-fgn').classList.toggle('pgx-hide')};
+ $('pgx-gu').onclick=function(){s(K.acct,'guest');s(K.opens,'1');closePopup();refreshPanels()};
+ function busyBtn(b,on,txt){b.disabled=on;b.textContent=txt}
+ async function si(){var u=$('pgx-su').value.trim().toLowerCase(),p=$('pgx-sp').value;$('pgx-se').textContent='';
+  if(!/^[a-z0-9_.-]{3,20}$/.test(u)||!/^[0-9]{4,12}$/.test(p)){$('pgx-se').textContent='Enter your username and PIN.';return}
+  busyBtn($('pgx-sb'),true,'Signing in…');var r=await doSignIn(u,p);busyBtn($('pgx-sb'),false,'Sign in');
+  if(!r.ok){$('pgx-se').textContent=wrongPin(r.msg)?'Username or PIN is wrong.':r.msg;return}
+  done(r)}
+ $('pgx-sb').onclick=si;[$('pgx-su'),$('pgx-sp')].forEach(function(i){i.addEventListener('keydown',function(e){if(e.key==='Enter')si()})});
+ function chk(){var u=$('pgx-cu').value.trim().toLowerCase(),p1=$('pgx-cp').value,p2=$('pgx-cp2').value,ok=true,uh=$('pgx-cuh'),ph=$('pgx-cph');
+  if(!u){uh.className='pgx-hint';uh.textContent='3–20 letters, numbers or _';ok=false}
+  else if(!/^[a-z0-9_]{3,20}$/.test(u)){uh.className='pgx-hint bad';uh.textContent='Only letters, numbers or _, 3–20 long';ok=false}
+  else{uh.className='pgx-hint';uh.textContent=''}
+  if(p2.length===4&&p1!==p2){ph.className='pgx-hint bad';ph.textContent="PINs don't match";ok=false}
+  else if(p1.length===4&&p2.length===4){ph.className='pgx-hint ok';ph.textContent='✔ PINs match'}
+  else{ph.textContent='';ok=false}
+  $('pgx-cb').disabled=!ok;return ok}
+ ['pgx-cu','pgx-cp','pgx-cp2'].forEach(function(i){$(i).addEventListener('input',function(){$('pgx-ce').textContent='';chk()})});
+ $('pgx-cb').onclick=async function(){if(!chk())return;var u=$('pgx-cu').value.trim().toLowerCase(),p=$('pgx-cp').value;$('pgx-ce').textContent='';
+  busyBtn($('pgx-cb'),true,'Creating…');var r=await doSignUp(u,p);busyBtn($('pgx-cb'),false,'Create account');
+  if(!r.ok){$('pgx-ce').textContent=r.msg;if(/taken/.test(r.msg)){$('pgx-cuh').className='pgx-hint bad';$('pgx-cuh').textContent='✘ Taken, try another'}return}
+  done(r)};
 }
-var box=document.getElementById('progo-sync');if(box)mount(box);
+function tab(t){var $=function(i){return document.getElementById(i)};
+ ov.querySelectorAll('#pgx-tabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===t)});
+ $('pgx-signin').classList.toggle('pgx-hide',t!=='signin');$('pgx-signup').classList.toggle('pgx-hide',t!=='signup');
+ setTimeout(function(){var f=t==='signin'?($('pgx-su').value?$('pgx-sp'):$('pgx-su')):$('pgx-cu');try{f.focus({preventScroll:true})}catch(e){}},30)}
+function openPopup(t,msg){build();var m=document.getElementById('pgx-msg');m.textContent=msg||'';m.classList.toggle('pgx-hide',!msg);
+ document.getElementById('pgx-su').value=g(K.user)||'';hideNudge();ov.classList.remove('pgx-hide');tab(t||'signin')}
+function closePopup(){if(ov)ov.classList.add('pgx-hide')}
+function done(r){closePopup();if(r.changed){location.reload();return}refreshPanels();status('All progress saved online.')}
+
+/* gentle reminder for guests */
+function hideNudge(){var n=document.getElementById('pgx-nudge');if(n)n.remove()}
+function nudge(){build();var n=document.createElement('div');n.id='pgx-nudge';
+ n.innerHTML='You\'re using PROGO as a guest. Create a free account so your progress isn\'t lost when you switch device?<div class=a><button class=n>Not now</button><button class=y>Create account</button></div>';
+ n.querySelector('.n').onclick=hideNudge;n.querySelector('.y').onclick=function(){hideNudge();openPopup('signup')};document.body.appendChild(n)}
+
+/* ---------- account panel (hub + each subject's Guide) ---------- */
+var panels=[];
+function refreshPanels(){panels.forEach(function(box){
+ if(signedIn()){box.innerHTML='<h3 style="margin-top:0">Your account</h3><p>Signed in as <b>'+esc(g(K.user))+'</b>. Your progress in every subject saves online automatically, so you can carry on on any device.</p>'+
+  '<div class=pgx-acts><button class=pgx-sync>Save now</button><button class=pgx-out>Sign out</button></div><div class=pgx-status>'+esc(lastMsg)+'</div>';
+  box.querySelector('.pgx-sync').onclick=async function(){status('Saving…');await push();if(lastMsg==='Saving…')status('All progress saved online.')};
+  box.querySelector('.pgx-out').onclick=async function(){await push();s(K.acct,'');rm(K.pin);rm(K.meta);refreshPanels();openPopup('signin')}}
+ else{box.innerHTML='<h3 style="margin-top:0">Your account</h3><p>You\'re using PROGO as a guest, so your progress is saved on this device only. Sign in or create a free account to save it online and use it on any device.</p>'+
+  '<div class=pgx-acts><button class=pgx-in>Sign in</button><button class=pgx-new>Create account</button></div>';
+  box.querySelector('.pgx-in').onclick=function(){openPopup('signin')};box.querySelector('.pgx-new').onclick=function(){openPopup('signup')}}
+ box.classList.add('pgx-panel')})}
+
+function start(){
+ var b=document.getElementById('progo-sync');if(b)panels.push(b);
+ build();refreshPanels();
+ var a=g(K.acct);
+ if(a==='user'&&signedIn()){pull();setInterval(push,30000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')push(true);else pull()})}
+ else if(a==='guest'){var n=(+g(K.opens)||0)+1;s(K.opens,n);if(n===5||(n>5&&n%15===0))setTimeout(nudge,1500)}
+ else openPopup('signin');
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
