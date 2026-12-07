@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""PROGO permanent question IDs: hub publishing helper.
+
+  python3 -I tools/progo_ids.py add <folder>               wire ids.js into <folder>/index.html (safe to run again)
+  python3 -I tools/progo_ids.py check <old.html> <new.html> before replacing a live page: which questions lose progress
+
+Run from the repo root. Needs node (uses ids.js itself, so IDs match the browser exactly).
+Rules: never edit or delete any <folder>/ids-legacy.js. Every page must load ../ids.js and call progoRemap right
+after `const D=...`. A question's permanent ID comes from its text + options, so changing those resets that one
+question's progress; answers, order, topics, adding and deleting are all safe.
+"""
+import json, re, subprocess, sys, os
+
+DEC = json.JSONDecoder()
+
+def load_d(html):
+    i = html.index('const D=') + len('const D=')
+    d, end = DEC.raw_decode(html, i)
+    return d, i, end
+
+def layout(d):
+    p = '/tmp/progo_ids_D.json'
+    json.dump(d, open(p, 'w'))
+    js = "global.window={};require(process.argv[1]);process.stdout.write(window.progoLayout(require(process.argv[2])))"
+    return subprocess.run(['node', '-e', js, os.path.abspath('ids.js'), p], capture_output=True, text=True, check=True).stdout
+
+def prefix(html):
+    m = re.search(r"localStorage\.(?:getItem|setItem)\('([a-z0-9]+):'\+", html)
+    if not m: sys.exit('Could not find the storage prefix in the page.')
+    return m.group(1) + ':'
+
+def add(folder):
+    f = os.path.join(folder, 'index.html')
+    s = open(f, encoding='utf-8').read()
+    if 'progoRemap' in s:
+        print(folder + ': already wired'); return
+    d, i, end = load_d(s)
+    if s[end] not in ';,': sys.exit('Unexpected text after const D.')
+    s = s[:end] + ',__pgr=(window.progoRemap&&progoRemap(D,' + json.dumps(prefix(s)) + '),0)' + s[end:]
+    tags = '<script src="../ids.js"></script>'
+    if os.path.exists(os.path.join(folder, 'ids-legacy.js')):
+        tags += '<script src="ids-legacy.js"></script>'
+    k = s.index('<script>const D=') if '<script>const D=' in s else s.rindex('<script>', 0, i)
+    s = s[:k] + tags + s[k:]
+    open(f, 'w', encoding='utf-8').write(s)
+    print(folder + ': wired (' + str(sum(len(v) for v in d.values())) + ' questions)')
+
+def check(old, new):
+    def parse(lay):
+        out = {}
+        for part in lay.split(';'):
+            l, _, ids = part.partition('=')
+            for j, x in enumerate(ids.split('.') if ids else []):
+                out[x] = (l, j)
+        return out
+    od, _, _ = load_d(open(old, encoding='utf-8').read())
+    nd, _, _ = load_d(open(new, encoding='utf-8').read())
+    o, n = parse(layout(od)), parse(layout(nd))
+    lost = [o[x] for x in o if x not in n]
+    added = [n[x] for x in n if x not in o]
+    moved = sum(1 for x in o if x in n and o[x] != n[x])
+    print('kept:', len(o) - len(lost), '| moved (progress follows):', moved, '| added:', len(added), '| removed or text/options changed (progress resets):', len(lost))
+    for l, j in lost[:40]:
+        print('  reset:', l + '_' + str(j), '-', od[l][j][0][:90])
+
+if __name__ == '__main__':
+    if len(sys.argv) == 3 and sys.argv[1] == 'add': add(sys.argv[2].rstrip('/'))
+    elif len(sys.argv) == 4 and sys.argv[1] == 'check': check(sys.argv[2], sys.argv[3])
+    else: sys.exit(__doc__)
