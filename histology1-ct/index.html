@@ -261,7 +261,7 @@ function wsReset(){const b=$('#wsrs');if(!b.dataset.c){b.dataset.c=1;b.textConte
 const rpt=(k,id,d)=>{try{if(window.progoReport)progoReport(k,id,(ORIGT[id]||[''])[0],d)}catch(e){}};
 function exMain(){if(X&&!X.done)return exRender();if(X&&X.done)return exResults();exHome()}
 function exHome(){X=null;clearInterval(clockT);$('#clock').textContent='';
- const n=+LS.get('ex_n','100'),fb=LS.get('ex_fb','0')=='1',tl=LS.get('ex_tl','1')=='1',tm=+LS.get('ex_min','60');
+ const n=+LS.get('ex_n','100'),fb=LS.get('ex_fb','0')=='1',tl=LS.get('ex_tl','1')=='1',tm=+LS.get('ex_min','30');
  const rows=Object.keys(D).map(l=>{const ids=allIds(l),r=ids.filter(retired).length,m=ids.filter(missed).length;
   return `<label class=tp><input type=checkbox value=${l} ${exTopics.includes(l)?'checked':''} onchange="exTopic()"><span>${l} – ${T[l]}<small>${ids.length-r} in pile${m?` · ${m} missed`:''}${r?` · ${r} retired`:''}</small></span></label>`}).join('');
  $('#examView').innerHTML=`<div class=panel><h3>Exam setup</h3><p class=sub>Pick the topics and how many questions you want. Questions you get right <b>first time</b> are retired and will not come back. Questions you get wrong go back in the pile and need <b>2 right in a row</b> to retire.</p>
@@ -284,7 +284,7 @@ function exStart(ids){const fb=$('#exfb')?$('#exfb').checked:LS.get('ex_fb','0')
  if(!ids){const n=Math.max(1,Math.min(200,+$('#exn').value||100));if(!exTopics.length){$('#exmsg').innerHTML='<div class=note>Pick at least one topic.</div>';return}
   ids=exDraw(n,exTopics);if(!ids.length){$('#exmsg').innerHTML='<div class=note>Every question in these topics is retired. Pick other topics or reset exam progress.</div>';return}
   if(ids.length<n)$('#exmsg').innerHTML=`<div class=note>Only ${ids.length} questions left in the pile for these topics – starting with ${ids.length}.</div>`}
- const tlOn=$('#extl')?$('#extl').checked:LS.get('ex_tl','1')=='1',lim=tlOn?Math.round(60*Math.max(1,Math.min(300,+($('#exmin')?$('#exmin').value:LS.get('ex_min','60'))||1))):0;
+ const tlOn=$('#extl')?$('#extl').checked:LS.get('ex_tl','1')=='1',lim=tlOn?Math.round(60*Math.max(1,Math.min(300,+($('#exmin')?$('#exmin').value:LS.get('ex_min','30'))||1))):0;
  X={ids,ord:ids.map(id=>perm(Q(id)[1].length)),ans:{},i:0,t0:Date.now(),fb,done:false,lim};fin2=false;qq=false;xsave();clearInterval(clockT);clockT=setInterval(clk,1000);exRender()}
 function clk(){const c=$('#clock');if(!X||X.done){c.textContent='';c.classList.remove('low');return}const s=Math.floor((Date.now()-X.t0)/1000),mm=v=>`${Math.floor(v/60)}:${String(v%60).padStart(2,'0')}`;
  if(X.lim){const left=X.lim-s;if(left<=0){c.textContent='';c.classList.remove('low');return exFinish(true)}c.textContent=`Q ${X.i+1}/${X.ids.length} · ⏱ ${mm(left)} left`;c.classList.toggle('low',left<=60)}
