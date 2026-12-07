@@ -1,0 +1,2 @@
+/* Question order before permanent IDs were added (Dec 2026). Never edit or delete: it lets old saved progress find its questions. */
+window.PROGO_LEGACY="L1=114hnwh.c966wv;L2=1bnd13f.99l50j.rym7kk.16c8g9s.2ff16z.c6fwzn.1ht20sb.1shbjfy.1w1ru3t.v6i7sy.1ivgiox.1jfzw0s.smhtf9;L3=155hda7.1uj6rog;L4=e5amav.j1i3ic.15o2tws.gilctg.1hzfia8.erzqpz.1isti6l.pkwei4.eshk7x.a41g5a;L5=1tat00o.1ypil8o.pvzyeh.1n9x37t.kn4zsc;L6=hqc9bz.luhugt.1cur111.1sw4eff.1tux7ss;L7=1h4doym.113vjd0.1qq46e3.auxes1";
