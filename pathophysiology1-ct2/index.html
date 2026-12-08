@@ -56,7 +56,7 @@ html.dark .seg button.on,html.dark .tabs button.on{background:#295f99;color:#fff
 html.dark button.primary,html.dark #nx{background:#337ab7;color:#fff;border-color:#2e6da4}html.dark .rb{color:#fff;border:0}html.dark .r0{background:#d9534f}html.dark .r1{background:#c98a2e}html.dark .r2{background:#4a9a4a}html.dark .r3{background:#337ab7}
 html.dark .rb.sug{outline-color:#e4e7ec}html.dark #lectab td{border-color:#2e3440}html.dark mark{background:#6b5a10;color:#fff}html.dark body::before{background:#1d2128!important}
 
-.yn{width:100%;border-collapse:collapse;margin:10px 0 0}.yn th{font-size:14px;color:#c0392b;font-weight:normal;padding:2px 0 2px 4px;width:40px;text-align:left}.yn td{border-top:1px solid #e3e3e3;padding:9px 6px;vertical-align:middle}.yn td.st{font-size:15px;padding-left:10px}.yn td.yc{text-align:left;cursor:pointer;width:40px;padding:9px 0 9px 8px}.yn td.yc:hover{background:#f0f4f9}
+.yn{width:100%;border-collapse:collapse;margin:10px 0 0}.yn th{font-size:14px;color:#c0392b;font-weight:normal;padding:2px 0 2px 4px;width:40px;text-align:left}.yn td{border-top:1px solid #e3e3e3;padding:9px 6px;vertical-align:middle}.yn td.st{font-size:15px;padding-left:10px;padding-right:10px}.yn td.yc{text-align:left;cursor:pointer;width:40px;padding:9px 0 9px 8px}.yn td.yc:hover{background:#f0f4f9}
 .yn .rad{display:inline-block;width:15px;height:15px;margin:0;vertical-align:middle}.yn .on .rad:after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:#1a73c8}.yn .on .rad{border-color:#1a73c8}
 .yn tr.right td.st{color:#3c763d}.yn tr.wrong td.st{color:#a94442}.yn tr.right{background:#f1f8ee}.yn tr.wrong{background:#fbefef}.yn td.cor{background:#bfe3b4}.yn .why{margin:4px 0 0;font-size:13px}.yn .tick{font-weight:bold;margin-right:6px}
 .yn.ro td.yc{cursor:default}.pts{font-weight:bold;font-size:15px;margin:10px 0 0}
@@ -177,11 +177,11 @@ const allIds=l=>D[l].map((_,i)=>l+'_'+i).filter(id=>!isDel(id));
 /* ===== the Yes/No table ===== */
 // ord = sids in display order; ans = {sid:1/0}; rev = show answers; fn = click handler name or ''
 function ynTable(ord,ans,rev,fn){
- return `<table class="yn${fn?'':' ro'}"><thead><tr><th>Yes</th><th>No</th><th style="width:auto"></th></tr></thead><tbody>${ord.map(k=>{const s=ST[k],a=ans[k];
+ return `<table class="yn${fn?'':' ro'}"><thead><tr><th style="width:auto"></th><th>Yes</th><th>No</th></tr></thead><tbody>${ord.map(k=>{const s=ST[k],a=ans[k];
   let rc='';if(rev)rc=a===s[1]?'right':'wrong';
   const cell=v=>`<td class="yc${a===v?' on':''}${rev&&s[1]===v?' cor':''}"${fn&&!rev?` onclick="${fn}(${k},${v})"`:''}><span class=rad></span></td>`;
   const tk=rev?`<span class=tick>${a===s[1]?'✓':'✗'}</span>`:'';
-  return `<tr class="${rc}">${cell(1)}${cell(0)}<td class=st>${tk}${esc(s[0])}${rev?`<div class=why>${a===undefined?'Not answered. ':''}Answer: <b>${YN(s[1])}</b>${s[2]?' – '+esc(s[2]):''}</div>`:''}</td></tr>`}).join('')}</tbody></table>`}
+  return `<tr class="${rc}"><td class=st>${tk}${esc(s[0])}${rev?`<div class=why>${a===undefined?'Not answered. ':''}Answer: <b>${YN(s[1])}</b>${s[2]?' – '+esc(s[2]):''}</div>`:''}</td>${cell(1)}${cell(0)}</tr>`}).join('')}</tbody></table>`}
 const pts=(ord,ans)=>ord.filter(k=>ans[k]===ST[k][1]).length;
 /* ===== shared tabs ===== */
 let tabNow='study';
@@ -355,7 +355,7 @@ function ansRender(){const terms=$('#asrch').value.trim().toLowerCase().split(/\
  for(const l of Object.keys(D)){if(alec.value!='ALL'&&alec.value!=l)continue;let rows='',n=0;
   D[l].forEach((q,i)=>{const id=l+'_'+i;if(isDel(id)!=showDel)return;if(terms.length&&!terms.every(t=>H[l][i].includes(t)))return;n++;
    if(showDel){rows+=`<div class="panel deleted"><div class=qh><span class=num>${i+1}.</span><span>${hl(q[0])}</span></div><p class=sub style="margin:6px 0">Deleted by you: ${esc(DEL[id].why||'')}</p><button onclick="delRestore('${id}')">Restore this question</button></div>`;return}
-   rows+=`<div class=panel><div class=qh><span class=num>${i+1}.</span><span>${hl(q[0])}${fixBadge(id)}</span></div><table class="yn ro"><thead><tr><th>Yes</th><th>No</th><th style="width:auto"></th></tr></thead><tbody>${q[1].map(k=>{const s=ST[k];return `<tr><td class="yc${s[1]?' cor on':''}"><span class=rad></span></td><td class="yc${s[1]?'':' cor on'}"><span class=rad></span></td><td class=st>${hl(s[0])}${s[2]?`<div class=why>${hl(s[2])}</div>`:''}</td></tr>`}).join('')}</tbody></table>${fixLink(id)}</div>`});
+   rows+=`<div class=panel><div class=qh><span class=num>${i+1}.</span><span>${hl(q[0])}${fixBadge(id)}</span></div><table class="yn ro"><thead><tr><th style="width:auto"></th><th>Yes</th><th>No</th></tr></thead><tbody>${q[1].map(k=>{const s=ST[k];return `<tr><td class=st>${hl(s[0])}${s[2]?`<div class=why>${hl(s[2])}</div>`:''}</td><td class="yc${s[1]?' cor on':''}"><span class=rad></span></td><td class="yc${s[1]?'':' cor on'}"><span class=rad></span></td></tr>`}).join('')}</tbody></table>${fixLink(id)}</div>`});
   if(n){tot+=n;out+=`<div class=sec>${l} &nbsp; ${esc(T[l])} <span style="float:right;font-weight:normal">${n}</span></div>${rows}`}}
  const nd=Object.keys(DEL).filter(k=>k in ORIGQ).length;
  const bar=nd||showDel?`<div class=row style="margin:0 0 10px"><button onclick="showDel=!showDel;ansRender()">${showDel?'Back to all questions':'Show deleted questions ('+nd+')'}</button></div>`:'';
