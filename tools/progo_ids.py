@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PROGO permanent question IDs: hub publishing helper.
 
-  python3 -I tools/progo_ids.py add <folder>               wire ids.js into <folder>/index.html (safe to run again)
+  python3 -I tools/progo_ids.py add <folder>               wire ids.js and the even-coverage Study shuffle into <folder>/index.html (safe to run again)
   python3 -I tools/progo_ids.py check <old.html> <new.html> before replacing a live page: which questions lose progress
 
 Run from the repo root. Needs node (uses ids.js itself, so IDs match the browser exactly).
@@ -29,8 +29,24 @@ def prefix(html):
     if not m: sys.exit('Could not find the storage prefix in the page.')
     return m.group(1) + ':'
 
+# Study mode: with several topics chosen, new cards come from the least-covered topic (random card inside it);
+# with one topic chosen, cards keep their order.
+FN=("function pgFresh(fresh,p){if(!fresh.length)return null;var tp={};p.forEach(function(id){var l=id.split('_')[0];(tp[l]=tp[l]||{n:0,f:[]}).n++});"
+"var ls=Object.keys(tp);if(ls.length<2)return fresh[0];fresh.forEach(function(id){var t=tp[id.split('_')[0]];if(t)t.f.push(id)});"
+"var best=null,bv=9;ls.forEach(function(l){var t=tp[l];if(!t.f.length)return;var v=1-t.f.length/t.n+Math.random()*1e-6;if(v<bv){bv=v;best=l}});"
+"if(!best)return fresh[0];var f=tp[best].f;return f[Math.floor(Math.random()*f.length)]}\n")
+OLD='cur=due[0]||fresh[0]||null;'
+def patch(f):
+    s=open(f,encoding='utf-8').read()
+    if 'function pgFresh(' in s: return 'already'
+    if s.count(OLD)!=1 or s.count('function next(){')!=1: return 'SKIPPED (unexpected layout)'
+    s=s.replace(OLD,'cur=due[0]||pgFresh(fresh,p)||null;').replace('function next(){',FN+'function next(){',1)
+    open(f,'w',encoding='utf-8').write(s);return 'patched'
+
 def add(folder):
     f = os.path.join(folder, 'index.html')
+    s = open(f, encoding='utf-8').read()
+    print(folder + ': study shuffle ' + patch(os.path.join(folder, 'index.html')))
     s = open(f, encoding='utf-8').read()
     if 'progoRemap' in s:
         print(folder + ': already wired'); return
