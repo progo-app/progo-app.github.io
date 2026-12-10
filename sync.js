@@ -243,8 +243,13 @@ function homeButton(){
  br.style.cursor='pointer';br.title='All subjects';br.onclick=b.onclick;
  var a=document.createElement('button');a.id='pgx-accbtn';a.onclick=openAccount;br.parentNode.insertBefore(a,br.nextSibling)}
 
+/* study days per subject (feeds the hub's NEW labels; synced with the account under hub:) */
+function noteUse(){try{var f=location.pathname.split('/').filter(Boolean)[0];if(!f||/\.html?$/.test(f))return;
+ var u=JSON.parse(localStorage.getItem('hub:use')||'{}'),t=new Date().toISOString().slice(0,10),a=u[f]||[];
+ if(a.indexOf(t)<0){a.push(t);u[f]=a.slice(-12);localStorage.setItem('hub:use',JSON.stringify(u))}}catch(e){}}
+
 function start(){
- logVisit();homeButton();
+ logVisit();noteUse();homeButton();
  var b=document.getElementById('progo-sync');if(b)panels.push(b);
  build();refreshPanels();
  var a=g(K.acct);
