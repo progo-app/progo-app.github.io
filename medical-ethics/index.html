@@ -1,0 +1,415 @@
+<!doctype html><html><head><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://xfiqxgmlespbsjtixlwp.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="shortcut icon" href=../favicon.ico><link rel=icon type=image/svg+xml href=../r-favicon.svg><link rel=icon type=image/png sizes=32x32 href=../r-favicon-32.png><link rel=manifest href=manifest.webmanifest><link rel=apple-touch-icon href=../r-180.png><meta name=apple-mobile-web-app-capable content=yes><meta name=mobile-web-app-capable content=yes><meta name=theme-color content="#1b2a3a"><title>PROGO – Medical Ethics</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f5f5;color:#333;font:14px/1.42857 "Helvetica Neue",Helvetica,Arial,sans-serif}
+.top{background:#fff;border-bottom:1px solid #ddd;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top .brand{font-weight:bold;color:#295f99}.top small{color:#777}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.sec{background:#295f99;color:#fff;padding:8px 14px;border-radius:4px 4px 0 0;font-weight:bold;margin-top:18px}
+.panel{background:#fff;border:1px solid #ddd;border-radius:4px;box-shadow:0 1px 1px rgba(0,0,0,.05);margin:0 0 16px;padding:16px 18px 10px;break-inside:avoid}
+.qh{display:flex;gap:6px;font-weight:bold;font-size:15px}.qh .num{white-space:nowrap}
+.ico{width:22px;height:22px;margin:6px 0 4px;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iMi41IiBmaWxsPSIjNjRhMGRhIi8+PHJlY3QgeD0iNi42IiB5PSIzLjQiIHdpZHRoPSIxMC44IiBoZWlnaHQ9IjE3LjYiIHJ4PSIxLjYiIGZpbGw9IiNmZmYiLz48cmVjdCB4PSI4LjEiIHk9IjUiIHdpZHRoPSI3LjgiIGhlaWdodD0iMy43IiByeD0iLjUiIGZpbGw9IiM2NGEwZGEiLz48cmVjdCB4PSI4LjMiIHk9IjEwLjQiIHdpZHRoPSIyLjIiIGhlaWdodD0iMS45IiByeD0iLjM1IiBmaWxsPSIjNjRhMGRhIi8+PHJlY3QgeD0iMTAuOSIgeT0iMTAuNCIgd2lkdGg9IjIuMiIgaGVpZ2h0PSIxLjkiIHJ4PSIuMzUiIGZpbGw9IiM2NGEwZGEiLz48cmVjdCB4PSIxMy41IiB5PSIxMC40IiB3aWR0aD0iMi4yIiBoZWlnaHQ9IjEuOSIgcng9Ii4zNSIgZmlsbD0iIzY0YTBkYSIvPjxyZWN0IHg9IjguMyIgeT0iMTMuMSIgd2lkdGg9IjIuMiIgaGVpZ2h0PSIxLjkiIHJ4PSIuMzUiIGZpbGw9IiM2NGEwZGEiLz48cmVjdCB4PSIxMC45IiB5PSIxMy4xIiB3aWR0aD0iMi4yIiBoZWlnaHQ9IjEuOSIgcng9Ii4zNSIgZmlsbD0iIzY0YTBkYSIvPjxyZWN0IHg9IjEzLjUiIHk9IjEzLjEiIHdpZHRoPSIyLjIiIGhlaWdodD0iMS45IiByeD0iLjM1IiBmaWxsPSIjNjRhMGRhIi8+PHJlY3QgeD0iOC4zIiB5PSIxNS44IiB3aWR0aD0iMi4yIiBoZWlnaHQ9IjEuOSIgcng9Ii4zNSIgZmlsbD0iIzY0YTBkYSIvPjxyZWN0IHg9IjEwLjkiIHk9IjE1LjgiIHdpZHRoPSIyLjIiIGhlaWdodD0iMS45IiByeD0iLjM1IiBmaWxsPSIjNjRhMGRhIi8+PHJlY3QgeD0iMTMuNSIgeT0iMTUuOCIgd2lkdGg9IjIuMiIgaGVpZ2h0PSIxLjkiIHJ4PSIuMzUiIGZpbGw9IiM2NGEwZGEiLz48cmVjdCB4PSI4LjMiIHk9IjE4LjUiIHdpZHRoPSIyLjIiIGhlaWdodD0iMS45IiByeD0iLjM1IiBmaWxsPSIjNjRhMGRhIi8+PHJlY3QgeD0iMTAuOSIgeT0iMTguNSIgd2lkdGg9IjIuMiIgaGVpZ2h0PSIxLjkiIHJ4PSIuMzUiIGZpbGw9IiM2NGEwZGEiLz48cmVjdCB4PSIxMy41IiB5PSIxOC41IiB3aWR0aD0iMi4yIiBoZWlnaHQ9IjEuOSIgcng9Ii4zNSIgZmlsbD0iIzY0YTBkYSIvPjwvc3ZnPg==) center/100% no-repeat}
+.rep{display:inline-block;font-size:11px;font-weight:bold;background:#f0ad4e;color:#fff;border-radius:3px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.opts{margin:10px 0 0 34px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:7px 8px;margin:2px 0;border-radius:3px;cursor:pointer}
+.rad{flex:none;width:15px;height:15px;border:1.5px solid #555;border-radius:50%;margin-top:2px;position:relative;background:#fff}
+.sel .rad:after,.ok .rad:after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:#333}
+.ok{background:#FFA94D;font-weight:bold}
+.right{background:#dff0d8;color:#3c763d;font-weight:bold}.wrong{background:#f2dede;color:#a94442}
+.why{margin:6px 0 0 34px;color:#555;font-style:italic;font-size:13px}
+.mark{color:#777;font-size:13px;margin:10px 0 2px}
+button,select,label.chk{font:inherit;font-size:13px;padding:5px 10px;border:1px solid #ccc;border-radius:4px;background:#fff;color:#333;cursor:pointer}
+.score{margin-left:auto;font-weight:bold}.top{position:sticky;top:0;z-index:5}.opt:hover{background:#f5f5f5}.right,.right:hover{background:#dff0d8}.wrong,.wrong:hover{background:#f2dede}
+#stats span{font-size:12px;font-weight:bold;padding:2px 7px;border-radius:3px;margin-right:4px;color:#fff}.b1{background:#337ab7}.b2{background:#d9534f}.b3{background:#f0ad4e}.b4{background:#5cb85c}
+.t1,.t2,.t3{font-size:11px;margin-left:8px;padding:1px 6px;border-radius:3px;color:#fff}.t1{background:#337ab7}.t2{background:#d9534f}.t3{background:#5cb85c}
+.res{margin:10px 0 0 34px;font-weight:bold;font-size:13px}.res.g{color:#3c763d}.res.h{color:#a94442}
+.seg{display:inline-flex}.seg button{border-radius:0;margin:0 0 0 -1px}.seg button:first-child{border-radius:4px 0 0 4px;margin:0}.seg button:last-child{border-radius:0 4px 4px 0}.seg button.on{background:#295f99;color:#fff;border-color:#295f99}
+.hint{max-width:900px;margin:0 auto;padding:10px 16px 0;color:#777;font-size:12.5px}
+.foot{display:flex;justify-content:flex-end;max-width:900px;margin:0 auto;padding:0 16px 30px}#nx{background:#337ab7;color:#fff;border-color:#2e6da4;padding:8px 28px;font-size:15px}#nx:disabled{opacity:.45}
+.rate{display:none;gap:8px;width:100%}.rb{flex:1;position:relative;padding:8px 4px 10px;font-size:15px;font-weight:bold;color:#fff;border:0;border-radius:4px}.rb small{display:block;font-weight:normal;font-size:11px;opacity:.9}.rb em{position:absolute;right:6px;top:3px;font-size:10px;font-style:normal;opacity:.7}
+.r0{background:#d9534f}.r1{background:#f0ad4e}.r2{background:#5cb85c}.r3{background:#337ab7}.rb.sug{outline:3px solid #333;outline-offset:1px}
+@media(max-width:600px){.opts,.why,.res{margin-left:4px}.wrap{padding:10px}.panel{padding:12px}}.tabs{display:inline-flex}.tabs button{border-radius:0;margin-left:-1px;font-weight:bold}.tabs button:first-child{border-radius:4px 0 0 4px;margin:0}.tabs button:last-child{border-radius:0 4px 4px 0}.tabs button.on{background:#295f99;color:#fff;border-color:#295f99}
+.panel h3{margin:0 0 10px;font-size:17px}.sub{color:#777;font-size:13px;margin:0 0 10px}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px;margin:8px 0 12px}
+label.tp{display:flex;gap:8px;align-items:flex-start;padding:5px 6px;border-radius:4px;cursor:pointer;font-size:13.5px}label.tp:hover{background:#f5f5f5}label.tp small{color:#777;display:block}
+input[type=number]{font:inherit;width:70px;padding:5px 8px;border:1px solid #ccc;border-radius:4px}
+button.primary{background:#337ab7;color:#fff;border-color:#2e6da4;padding:9px 26px;font-size:15px;font-weight:bold}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.fixl{display:inline-block;margin-top:8px;font-size:13px;color:#295f99;text-decoration:underline;cursor:pointer;background:none;border:0;padding:4px 0}.fixb{display:inline-block;font-size:11px;background:#fff3cd;border:1px solid #f0d27a;color:#7a5b00;border-radius:3px;padding:1px 6px;margin-left:6px}#fixm{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}#fixm .box{background:#fff;border-radius:8px;max-width:520px;width:100%;padding:18px;max-height:90vh;overflow:auto}#fixm .warn{background:#fff3cd;border:1px solid #f0d27a;border-radius:4px;padding:8px 10px;font-size:14px;margin:8px 0}#fixm .fo{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;font-size:15px}#fixm .fo.cur{background:#dff0d8;border-color:#9fcf9f}#fixm .fo.sel{background:#d9e8f6;border-color:#295f99}#fixm .fo small{display:block;color:#666;font-size:12px;margin-top:2px}#fixm .fo.del b{color:#a94442}#fixm .el{display:block;font-size:13px;font-weight:bold;margin:8px 0 2px}#fixm .el textarea{display:block;width:100%;box-sizing:border-box;font:inherit;font-weight:normal;font-size:15px;padding:6px 8px;margin-top:3px;border:1px solid #bbb;border-radius:4px;resize:vertical}#fixm .danger{background:#a94442;border-color:#a94442;color:#fff}.panel.deleted{opacity:.75;border-style:dashed}
+#clock.low{color:#a94442;font-weight:bold}
+#fixm .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.nav{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px}.nv{padding:3px 0;width:34px;text-align:center;font-size:12px}.nv.ans{background:#d9e8f6;border-color:#9cc3e6}.nv.cur{background:#295f99;color:#fff;border-color:#295f99}
+.exbtns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:30px}.exbtns .primary{margin-left:auto}
+.opt.sel:not(.right):not(.wrong){background:#eaf2fb}
+.big{font-size:30px;font-weight:bold;margin:4px 0}.pass{color:#3c763d}.fail{color:#a94442}
+.item{border-top:1px solid #eee;padding:12px 0 4px}.item .you{margin:6px 0 0 34px;font-size:13px;color:#555}
+#clock{font-variant-numeric:tabular-nums;color:#777}
+.srch{flex:1;min-width:170px;font:inherit;padding:5px 10px;border:1px solid #ccc;border-radius:4px}mark{background:#fff3a0;color:inherit;padding:0}#ansView .opt{cursor:default}#ansView .opt:hover{background:none}#ansView .right:hover{background:#dff0d8}.credit{text-align:center;color:#999;font-size:12px;padding:4px 16px 26px}.credit small{display:block;margin-top:3px;font-size:11px}.guide ul{margin:6px 0 6px 20px;padding:0}.guide li{margin:5px 0}.guide p{margin:6px 0}#lectab td{padding:4px 6px;border-bottom:1px solid #eee;font-size:13.5px}select{max-width:100%;min-width:0}.hint{display:none}.hint.show{display:block}.info{border-radius:50%;width:26px;height:26px;padding:0;font-weight:bold;color:#295f99}.note{background:#fcf8e3;border:1px solid #faebcc;color:#8a6d3b;padding:8px 12px;border-radius:4px;font-size:13px;margin:8px 0}
+html.dark{color-scheme:dark}html.dark body{background:#15181d;color:#e4e7ec}
+html.dark .top,html.dark .panel,html.dark #fixm .box{background:#1d2128;border-color:#2e3440;color:#e4e7ec}
+html.dark .top .brand{color:#7fb0e6}html.dark .top small,html.dark .sub,html.dark .mark,html.dark .hint,html.dark label.tp small,html.dark .why,html.dark #fixm .fo small{color:#9aa3b0}
+html.dark button,html.dark select,html.dark label.chk,html.dark input,html.dark textarea,html.dark #fixm .el textarea{background:#252a33;color:#e4e7ec;border-color:#3a414d}
+html.dark .opt:hover,html.dark label.tp:hover{background:#252a33}
+html.dark .rad{background:#15181d;border-color:#9aa3b0}html.dark .sel .rad:after,html.dark .ok .rad:after{background:#e4e7ec}
+html.dark .right,html.dark .right:hover{background:#1e3a26;color:#a6e0a6}html.dark .wrong,html.dark .wrong:hover{background:#45242a;color:#f3a9a9}
+html.dark .ok{background:#b8661e;color:#fff}html.dark .res.g{color:#a6e0a6}html.dark .res.h{color:#f3a9a9}
+html.dark .fixb,html.dark #fixm .warn{background:#3a3220;border-color:#6b5a2a;color:#f0d27a}html.dark .fixl{color:#7fb0e6}
+html.dark #fixm .fo.cur{background:#1e3a26;border-color:#3d6b3d}html.dark #fixm .fo.sel{background:#1c2f45;border-color:#7fb0e6}
+html.dark .seg button.on,html.dark .tabs button.on{background:#295f99;color:#fff;border-color:#295f99}
+html.dark button.primary,html.dark #nx{background:#337ab7;color:#fff;border-color:#2e6da4}html.dark .rb{color:#fff;border:0}html.dark .r0{background:#d9534f}html.dark .r1{background:#c98a2e}html.dark .r2{background:#4a9a4a}html.dark .r3{background:#337ab7}
+html.dark .rb.sug{outline-color:#e4e7ec}html.dark #lectab td{border-color:#2e3440}html.dark mark{background:#6b5a10;color:#fff}html.dark body::before{background:#1d2128!important}
+.wsr{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eee}.wsl{flex:1;min-width:0}.wsl small{display:block;color:#888;font-size:12px}.wsb{width:90px;height:10px;background:#eee;border-radius:5px;overflow:hidden;flex:none}.wsb span{display:block;height:100%}.wsb .ok{background:#5cb85c}.wsb .lo{background:#d9534f}.wsp{width:42px;text-align:right;flex:none}.bytop{margin:4px 0 8px;font-size:13.5px}html.dark .wsr{border-color:#333a44}html.dark .wsb{background:#333a44}
+/* ===== Microsoft Forms look ===== */
+body{background:linear-gradient(180deg,#e9f2f2 0%,#f1f6f6 45%,#f6f9f9 100%) fixed;color:#242424;font:15px/1.45 "Segoe UI","Segoe UI Web (West European)",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif}
+.top{background:#fff;border-bottom:1px solid #e1e1e1}.top .brand{color:#03787c}
+.sec{background:#03787c;border-radius:4px 4px 0 0}
+.panel{border:0;border-radius:6px;box-shadow:0 1.6px 3.6px rgba(0,0,0,.12),0 .3px .9px rgba(0,0,0,.1)}
+.seg button.on,.tabs button.on{background:#03787c;border-color:#03787c}
+button.primary,#nx{background:#03787c;border-color:#03787c;color:#fff;border-radius:4px}button.primary:hover,#nx:hover{background:#026a6e}
+.fixl,.info{color:#03787c}.nv.cur{background:#03787c;border-color:#03787c}
+.ico{display:none}
+.qh{display:flex;gap:.3em;font-weight:400;font-size:17.5px;line-height:1.4;color:#242424}.qh .num{flex:none}#card .qh{display:block}
+.pts{color:#03787c;margin-left:.3em;white-space:nowrap}.req{color:#c4314b;font-style:normal;margin-left:.3em}
+.opts{margin:14px 0 0 0}
+.opt{gap:16px;padding:9px 6px 9px 2px;margin:2px 0;align-items:center;font-size:15px;line-height:1.55;border-radius:4px}
+.opt:hover{background:rgba(0,0,0,.03)}
+.rad{width:20px;height:20px;border:1px solid #616161;margin:0;background:#fff}
+.opt.sel .rad{border:1.5px solid #03787c}.sel .rad:after,.ok .rad:after{inset:3.5px;background:#03787c}
+.opt.sel:not(.right):not(.wrong){background:none}
+.right,.right:hover{background:#e7f3e6;color:#0e700e;font-weight:600}.wrong,.wrong:hover{background:#fbe9eb;color:#a4262c}
+.right .rad{border-color:#107c10}.right.sel .rad:after{background:#107c10}.wrong .rad{border-color:#c4314b}.wrong .rad:after{background:#c4314b}
+.opt.right>span:last-child::after{content:" \2713";font-weight:700}.opt.wrong>span:last-child::after{content:" \2718";font-weight:700}
+.why{margin:8px 0 0 2px;font-style:normal;color:#605e5c}.res{margin-left:2px}.mark{color:#8a8886}
+.item .you,.you{margin:8px 0 0 2px}
+#examView.form{max-width:860px;margin:0 auto}
+.fhead{padding:6px 0 18px;border-bottom:1px solid rgba(0,0,0,.08)}.ftitle{font-size:24px;font-weight:600;line-height:1.3}.fdesc{color:#605e5c;font-size:14px;margin-top:6px}.freq{color:#c4314b;font-size:14px;margin-top:12px}
+.fq{padding:26px 0 24px;scroll-margin-top:70px}.fq .opts{margin-top:16px}
+.ferr{color:#c4314b;font-size:14px;margin-top:8px}
+.fsub{padding:22px 0 10px}.fsend{display:block;width:100%;background:#03787c;color:#fff;border:0;border-radius:4px;padding:12px;font-size:16px;font-weight:600;cursor:pointer}.fsend:hover{background:#026a6e}
+.fquit{display:block;margin:14px auto 0;background:none;border:0;color:#605e5c;text-decoration:underline;font-size:13.5px}
+.ffoot{color:#605e5c;font-size:12.5px;line-height:1.5;padding:22px 0 30px}
+.panel.fq{padding:22px 22px 16px}
+@media(min-width:720px){#examView.form{background:#fff;border-radius:8px;box-shadow:0 1.6px 3.6px rgba(0,0,0,.12),0 .3px .9px rgba(0,0,0,.1);padding:28px 44px 8px;margin-top:10px}}
+@media(max-width:719px){#card .panel{background:none;box-shadow:none;padding:10px 4px}.fq{padding:22px 2px}}
+html.dark body{background:#16191a}html.dark .qh,html.dark .ftitle{color:#e8eaeb}html.dark .pts,html.dark .top .brand,html.dark .fixl,html.dark .info{color:#4fb8bc}
+html.dark .rad{background:#16191a;border-color:#a0a6a8}html.dark .opt.sel .rad{border-color:#4fb8bc}html.dark .sel .rad:after,html.dark .ok .rad:after{background:#4fb8bc}
+html.dark .right,html.dark .right:hover{background:#1d3a22;color:#9fdc9f}html.dark .wrong,html.dark .wrong:hover{background:#45242a;color:#f3a9a9}
+html.dark .right .rad{border-color:#6cc06c}html.dark .right.sel .rad:after{background:#6cc06c}html.dark .wrong .rad{border-color:#f08a8a}html.dark .wrong .rad:after{background:#f08a8a}
+html.dark .seg button.on,html.dark .tabs button.on,html.dark button.primary,html.dark #nx,html.dark .nv.cur{background:#03787c;border-color:#03787c;color:#fff}
+html.dark .fhead{border-color:#2e3436}html.dark .fdesc,html.dark .ffoot,html.dark .fquit,html.dark .why{color:#a0a6a8}html.dark .req,html.dark .ferr,html.dark .freq{color:#f08a9a}
+html.dark .opt:hover{background:rgba(255,255,255,.04)}
+@media(min-width:720px){html.dark #examView.form{background:#1f2425}}
+</style></head><body>
+<script>
+function thmApply(){var m='light';try{m=localStorage.getItem('progo_theme')||'light'}catch(e){}
+var ext=document.documentElement.getAttribute('data-theme');
+var d=m==='dark'||(m==='auto'&&(ext?ext==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)));
+document.documentElement.classList.toggle('dark',d);var b=document.getElementById('thm');if(b){b.textContent=m==='auto'?'Theme: Auto':m==='dark'?'☾ Dark':'☀ Light'}}
+function thmCycle(){var m='light';try{m=localStorage.getItem('progo_theme')||'light'}catch(e){}m=m==='auto'?'dark':m==='dark'?'light':'auto';try{localStorage.setItem('progo_theme',m)}catch(e){}thmApply()}
+thmApply();if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',thmApply)}catch(e){}}
+try{new MutationObserver(thmApply).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
+document.addEventListener('DOMContentLoaded',thmApply);
+</script><div class=top><span class=brand>PROGO</span><button id=thm onclick="thmCycle()" title="Light / dark mode" aria-label="Light or dark mode">Theme</button><span class=tabs><button id=t0 onclick="tab('guide')">Guide</button><button id=t1 onclick="tab('study')">Study</button><button id=t2 onclick="tab('exam')">Exam</button><button id=t3 onclick="tab('answers')">Answers</button></span>
+<span id=studyCtl style="display:contents"><select id=lec></select><span class=seg><button id=m1 onclick="setMode('quick')">Quick</button><button id=m2 onclick="setMode('anki')">Anki</button></span><button id=hb class=info onclick="$('#hint').classList.toggle('show')" title="How this mode works">?</button><button id=rs onclick="resetAll()">Reset</button><span id=stats class=score></span></span>
+<span id=ansCtl style="display:none"><input id=asrch class=srch type=search placeholder="Search questions, answers, explanations…" oninput="ansSoon()"><select id=alec onchange="ansRender()"></select><span id=acount class=score></span></span>
+<span id=examCtl style="display:none"><span id=clock class=score></span></span></div>
+<div id=guideView class="wrap guide" style="display:none">
+<div class=panel><h3>Welcome to PROGO</h3><p class=sub style="font-size:14px">A practice tool for <b>Medical Ethics – credit test</b>. It holds <b>29 multiple-choice questions</b> from past papers, sorted by lecture, laid out like the real Microsoft Forms test. Everything runs inside this one file, with no internet or login needed.</p>
+<div class=row><button class=primary onclick="tab('study')">Start studying</button><button onclick="tab('exam')">Sit an exam</button></div></div>
+<div class=panel><h3>Study</h3><p>One question at a time, with the answer and a short explanation after you pick. Choose a lecture, all of them, <b>all except the extra (LX) topics</b>, or <b>Choose topics…</b> to tick any mix you like, from the menu at the top. Questions you get wrong come back soon, and ones you know come back later. There are two modes:</p>
+<ul><li><b>Quick:</b> the simple one, and you only press <b>Next</b>. Right = it returns in 10 minutes, and after 2 right in a row it is done until tomorrow. Wrong = it returns in 6 minutes, until you get it right twice in a row.</li>
+<li><b>Anki:</b> after answering, you rate the card yourself: Again, Hard, Good or Easy. The time on each button shows when it will come back.</li></ul>
+<p class=sub>Tap the <b>?</b> next to the mode buttons for a reminder. Keys: 1–4 pick an answer, Enter goes on.</p></div>
+<div class=panel><h3>Exam</h3><p>Pick how many questions you want and which topics, then sit it like the real thing: one question at a time, circles to tick, no feedback until you press <b>Finish</b>. Tick <i>Instant feedback</i> if you would rather practise than be tested.</p><p>Under the setup, <b>Weak spots</b> shows your score in each topic over your last 30 answers there (Study and Exam together), weakest first. <b>Drill</b> starts a 10-question exam on one topic, and <b>Practise my most-missed questions</b> starts one from the questions you have got wrong most often. After an exam, the results also show your score by topic.</p>
+<ul><li>Your score is shown against the <b>60%</b> pass mark, with every question reviewed afterwards.</li><li>Questions you get <b>right first time are retired</b> and will not come back. Questions you get <b>wrong go back in the pile</b> and need <b>2 right in a row</b> to retire.</li><li><b>Retry the wrong</b> on the results page starts a new exam from just your mistakes.</li><li>You can leave an exam half-way (even close the page) and carry on later. <b>Quit exam</b> throws it away without counting anything.</li></ul></div>
+<div class=panel><h3>Answers</h3><p>Every question with the correct option in <span style="background:#dff0d8;padding:1px 6px;border-radius:3px;font-weight:bold;color:#3c763d">green</span> and a one-line explanation. Use the search bar to find a topic fast, for example <i>Helsinki</i>, <i>euthanasia</i> or <i>surrogacy</i>. You can type several words, and the lecture menu narrows the list.</p></div>
+<div class=panel><h3>Lectures</h3><table style="width:100%;border-collapse:collapse"><tbody id=lectab></tbody></table></div>
+<div class=panel><h3>Move your progress to another device</h3><p>Your progress is stored in this browser, so it does not follow you automatically. To carry it to another phone, computer or browser: press <b>Download file</b> (or <b>Copy code</b>) here, send the file or code to yourself, then open PROGO on the other device and use <b>Import</b> there. It covers both Study and Exam progress.</p>
+<div class=row><button onclick="pgDownload()">Download file</button><button onclick="pgCopy()">Copy code</button></div>
+<div class=row><b>Import:</b><input type=file id=pgfile accept=".json,.txt,application/json" onchange="pgFile(this)"></div>
+<div class=row style="align-items:flex-start"><textarea id=pgcode rows=2 placeholder="…or paste a code here" style="flex:1;min-width:200px;font:12px monospace;padding:6px;border:1px solid #ccc;border-radius:4px"></textarea><button onclick="pgPaste()">Import code</button></div><div id=pgmsg></div></div>
+<div class=panel id=progo-sync></div>
+<div class=panel><h3>Good to know</h3><ul><li><b>Mistake reports.</b> When you change an answer, edit or delete a question, that change (the question, what you changed and your device type, nothing else) is sent anonymously to the author, so the mistake can be fixed for everyone.</li><li><b>Where your progress is saved.</b> On this device, and online too when you're signed in, so you can carry on on any device. As a guest, use the same device and browser each time, and not a private window. Study and Exam keep separate progress, and each has its own reset button.</li><li><b>A few answers may be wrong.</b> The questions come from student papers and the answers were checked by AI. If something looks off, check your lecture slides. In <b>Exam</b> you can tick <b>Time limit</b> and set the minutes; a countdown shows at the top, turns red in the last minute, and the exam finishes by itself when time runs out. If you spot a mistake, tap <b>Spotted a mistake? Change it</b> under the question (in Study after answering, or in Answers). You can <b>change the right answer</b>, <b>edit the question text</b> to fix spelling or grammar, or <b>delete the question</b> if it is a duplicate, lacks 4 real options or has no correct answer. PROGO asks you to confirm each change, marks edited questions, and you can undo anything: restore the original answer or text from the same menu, and bring deleted questions back from <b>Answers → Show deleted questions</b>. Your changes are saved with your progress and go along when you export it.</li><li><b>Option order is shuffled</b> every time a question appears, in both Study and Exam, so you learn the answer and not its position.</li><li>It works offline, so you can save the file to your phone and open it any time.</li></ul>
+<p class=sub style="margin:10px 0 4px">Made by Omar Elsharkawy.</p></div></div>
+<div id=studyView><div class=hint id=hint></div><div class=wrap><div class=panel id=stp style=display:none></div></div><div class=wrap id=card></div></div>
+<div id=studyFoot class=foot><button id=nx onclick="next()">Next ›</button><div id=rate class=rate></div></div>
+<div id=examView class=wrap style="display:none"></div><div id=ansView class=wrap style="display:none"></div><div class=credit>PROGO · made by Omar Elsharkawy<small>Answers compiled from student papers and checked by AI, so a few may be wrong. Check against your lecture slides.</small></div><div id=fixm onclick="if(event.target==this)fixClose()"><div class=box id=fixbox></div></div><script src="../ids.js"></script><script src="../ids.js"></script><script>const D={"L1": [["Factors, which contributed in the development of bioethics include", ["dualism in moral philosophy", "socialist revolution in France", "progress of medical technologies", "romanticism in literature"], 2, "Bioethics grew out of the fast progress of medical technology (life support, transplants, genetics), which raised new moral questions. (The 4th option was cut off in the screenshot, so 'romanticism in literature' is a stand-in wrong option.)"], ["Applied ethics", ["sets principles of human brain functioning", "determines what is right and what is wrong", "attempts to apply ethical theory to real-life situations", "describes the rules and principles of etiquette"], 2, "Applied ethics takes ethical theory and uses it on real situations, such as medical cases."], ["Principles of global ethics include", ["no dialogue between the religions without global ethical standards", "no peace among the nations without political concurrence", "no mankind survival without a global religion", "no survival of our Globe without global economy"], 0, "Hans Küng's global ethic: no peace among nations without peace among religions, and no dialogue between religions without global ethical standards."], ["Hippocratic Corpus is", ["work of Phytagoreans", "collection of rules on ethics as a guide to conduct by medical profession", "collection of medical works attributed to Hippocrates", "collection of songs written by Hippocrates"], 2, "The Hippocratic Corpus is the collection of about 60 ancient Greek medical texts attributed to Hippocrates."], ["Dimensions of every human being are", ["biological, mental, social, spiritual", "biological and psychological", "physical, mental, social", "natural and artificial"], 0, "The holistic (bio-psycho-social-spiritual) view sees four dimensions: biological, mental, social and spiritual."], ["Subsets of applied ethics do NOT include", ["normative ethics", "social ethics", "professional ethics", "bioethics"], 0, "Normative ethics is a separate main branch (beside metaethics and applied ethics), not a subset of applied ethics."]], "L2": [["Declaration on the promotion of patients' rights in Europe does NOT include", ["right to self-determination", "right to inhumane terminal care", "right to continuity of care", "right to choose and change physician"], 1, "The declaration (WHO, Amsterdam 1994) gives a right to humane terminal care, never to inhumane care."], ["Choose a situation in which informed consent is not required at all", ["mentally ill person who is danger to him/herself or others", "patient is conscious and requires immediate care", "patient doesn't speak the same language", "patient is a child"], 0, "A mentally ill person who endangers themselves or others can be treated without consent; a conscious patient, a foreign speaker (via interpreter) and a child (via parents) still need consent."], ["Communication with person with physical disability – choose the correct option", ["hold the conversation in a same manner as with person without disability", "communicate in a standing position", "minimize the patient's movement as much as possible", "avoid mentioning his/her disability during conversation"], 0, "Talk to a person with a physical disability the same way as to anyone else (and at eye level, so sit rather than stand)."], ["Factors affecting patients' dignity do NOT include", ["invasion of privacy", "dignified conditions", "influence of drugs", "participation in clinical teaching"], 1, "Invasion of privacy, drugs and being used in teaching can all threaten dignity; dignified conditions are what protect it."], ["What NOT to avoid during conversation with the patient?", ["jumping into speech", "leaving during the conversation", "openly expressing disapproval", "showing respect and concern"], 3, "Showing respect and concern is good practice, so it is the one thing you should not avoid."]], "L3": [["Declaration of Helsinki – choose the incorrect option", ["contains recommendations on biomedical research involving human subjects", "was adopted in 1964", "was established by the World Medical Association", "intended to prevent the abuse of psychiatry for political purposes"], 3, "Helsinki (WMA, 1964) is about research on humans; preventing political abuse of psychiatry is the Declaration of Hawaii."], ["4Rs principle for animal experimentation does NOT include", ["reduction", "refinement", "responsibility", "revision of results"], 3, "The 4 Rs are Replacement, Reduction, Refinement and Responsibility; 'revision of results' is not one of them."], ["Ethics Committees are established on three levels", ["local, national, international", "local, regional, nationwide", "medical, legal, civil", "worldwide, national, regional"], 1, "In Slovakia ethics committees work at the local (hospital), regional (self-governing region) and nationwide (Ministry of Health) level."], ["Two basic principles of publication ethics include", ["fabrication", "professionalism", "fair reporting", "fair copying"], 2, "Fair (honest) reporting of results is a basic principle of publication ethics; fabrication and copying are misconduct."], ["International organization representing physicians is called", ["UNESCO", "World Medical Association", "United Nations", "World Health Organization"], 1, "The World Medical Association (WMA) represents physicians worldwide; the WHO is a UN health agency, not a doctors' body."], ["Ethical requirements for biomedical research do NOT include", ["risk minimization", "social insignificance", "professional qualification", "responsibility for potential loss"], 1, "Research must be socially significant (valuable); 'social insignificance' is the opposite of a requirement."]], "L4": [["Transplantation – choose the incorrect statement", ["transplantation is equivalent functional compensation of an organ necessary for life", "organs for transplantation can be acquired only from dead donors", "organs for transplantation can be acquired from dead and living donors", "the commercial interests must be excluded"], 1, "Organs come from both dead and living donors, so 'only from dead donors' is the false statement."], ["Conditions of organ donation from living donors – choose the incorrect option", ["voluntary informed consent of the acceptor only", "medical urgency", "risk minimization", "favorable prognosis of transplantation"], 0, "The donor's voluntary informed consent is essential, so consent of the recipient (acceptor) alone is wrong."], ["Ethical issues in genetic testing do NOT include", ["limitations of genetic testing", "ownership of genetic information", "paternalism", "genetic discrimination"], 2, "Genetic testing raises issues of test limits, who owns the data and discrimination; paternalism is not one of the listed issues."], ["Ethical issues concerning surrogacy do NOT include", ["question on who is the mother", "problems of commercial surrogacy", "informed consent of the intended parents", "citizenship status of the child"], 3, "Surrogacy ethics deals with motherhood, commercialisation and consent; the child's citizenship is a legal, not an ethical, issue. Check this one against the lecture."]], "L5": [["Ethical issues surrounding end-of-life care include", ["proper assessment of medical capabilities", "absolutization of patient's autonomy", "respect for patient's wishes", "withdrawing futile treatment"], 3, "Withdrawing (or withholding) futile treatment is the classic end-of-life ethical issue. Respect for wishes and assessing capabilities sound right too, so check this one against the lecture; absolutising autonomy is clearly wrong."], ["What is characteristic for dying due to chronic disease of CNS?", ["it is a slow and painful death", "realization of death is very limited or even absent", "it is a sudden death", "it represents the biggest problem for the nursing staff"], 1, "Chronic brain disease damages awareness, so the patient realises little or nothing of their own dying."], ["In Europe, euthanasia is illegal except in", ["Slovakia", "Italy", "Greece", "Belgium"], 3, "Belgium legalised euthanasia in 2002 (as did the Netherlands and Luxembourg); it is illegal in Slovakia, Italy and Greece."], ["Ethical issues of autopsy do NOT include", ["use of human tissues for research", "communication with patients", "handling of the dead body with respect", "autopsy authorization"], 1, "Autopsy is done on the dead, so communication with patients is not one of its issues (communication is with relatives)."]], "L6": [["What is one of the risk factors of burn-out?", ["regular eating", "high payment", "irregular sleeping pattern", "professional certainty"], 2, "An irregular sleeping pattern wears a person down and is a risk factor for burn-out; the others are protective."], ["Clues that a person has Munchhausen syndrome by proxy – choose the incorrect option", ["child has repeated illness without any reason for it to be found", "caretaker is very devoted to the child", "child is not getting better, even with treatment", "symptoms usually correlate with laboratory results"], 3, "In Munchausen by proxy the reported symptoms do NOT match the lab results, because the illness is made up or induced by the carer."], ["Character requirements for medical profession do NOT include", ["professionalism", "empathy", "paternalism", "responsibility"], 2, "Paternalism (deciding for the patient over their head) is not a desired trait; professionalism, empathy and responsibility are."], ["UPJŠ Code of student conduct does NOT include", ["relationship of students to other students", "relationship of students to their parents", "relationship of students to the university", "relationship of students to study"], 1, "The code covers students' relations to each other, the university and study, not to their parents."]]},__pgr=(window.progoRemap&&progoRemap(D,"medicalethics:"),0),T={"L1": "Foundations and history of ethics", "L2": "Patients' rights, consent and communication", "L3": "Research ethics, committees and publication", "L4": "Transplantation, surrogacy and genetics", "L5": "End of life, dying and autopsy", "L6": "The doctor and student: character, burn-out, conduct"},MIN=60e3,DAY=864e5;
+const $=s=>document.querySelector(s),esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+const LS={get(k,d){try{const v=localStorage.getItem('medicalethics:'+k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('medicalethics:'+k,v)}catch(e){}}};
+const J=(k,d)=>{try{return JSON.parse(LS.get(k,'')||'null')||d}catch(e){return d}};
+const Q=id=>{const[l,i]=id.split('_');return D[l][i]};
+/* ===== your own corrections: change answer, edit text, delete question ===== */
+const ORIG={},ORIGT={};for(const l of Object.keys(D))D[l].forEach((q,i)=>{ORIG[l+'_'+i]=q[2];ORIGT[l+'_'+i]=[q[0],q[1].slice()]});
+let FIX=J('progo_fix',{}),EDIT=J('progo_edit',{}),DEL=J('progo_del',{});
+function fixApply(){for(const id in ORIG){const[l,i]=id.split('_'),q=D[l][i];q[2]=(id in FIX)?FIX[id]:ORIG[id];
+ const e=EDIT[id];q[0]=e?e.q:ORIGT[id][0];q[1]=e?e.o.slice():ORIGT[id][1].slice()}
+ if(H&&H.__ready)hIndex()}
+fixApply();
+const LET='ABCDE';const perm=n=>shuf([...Array(n).keys()]),idn=n=>[...Array(n).keys()],xo=(x,i)=>(x.ord&&x.ord[i]&&x.ord[i].length==Q(x.ids[i])[1].length)?x.ord[i]:idn(Q(x.ids[i])[1].length);
+let fixId=null,fixSel=null,fixStep='menu',fixDraft=null,delWhy='';
+const isDel=id=>id in DEL;
+function fixLink(id){const ch=[id in FIX?'answer':'',id in EDIT?'text':''].filter(Boolean);
+ return `<button class=fixl onclick="fixOpen('${id}')">${ch.length?'You changed the '+ch.join(' and ')+' – edit':'Spotted a mistake? Change it'}</button>`}
+function fixBadge(id){return (id in FIX?`<span class=fixb>answer changed by you (original: ${LET[ORIG[id]]})</span>`:'')+(id in EDIT?`<span class=fixb>text edited by you</span>`:'')}
+function fixOpen(id){fixId=id;fixSel=null;fixStep='menu';fixDraft=null;delWhy='';fixDraw();$('#fixm').style.display='flex'}
+function fixClose(){$('#fixm').style.display='none';fixId=null;fixSel=null;fixStep='menu';fixDraft=null}
+function fixGo(st){fixStep=st;if(st=='edit'&&!fixDraft){const q=Q(fixId);fixDraft={q:q[0],o:q[1].slice()}}fixDraw()}
+const btnCancel=`<button onclick="fixClose()">Cancel</button>`,btnBack=b=>`<button onclick="fixGo('${b}')">Back</button>`;
+function fixDraw(){const q=Q(fixId),c=q[2];let h;
+ if(fixStep=='menu'){h=`<h3 style="margin-top:0">What do you want to change?</h3>
+  <p style="margin:8px 0 10px"><b>${esc(q[0])}</b></p>
+  <button class=fo onclick="fixGo('ans')"><b>Change the right answer</b><small>The marked answer is wrong</small></button>
+  <button class=fo onclick="fixGo('edit')"><b>Edit the question text</b><small>Fix spelling mistakes or grammar in the question or answers</small></button>
+  <button class="fo del" onclick="fixGo('del')"><b>Delete this question</b><small>A duplicate, fewer than 4 real options, or no correct answer</small></button>
+  <div class=acts>${fixId in FIX?`<button onclick="fixRestore()">Restore original answer (${LET[ORIG[fixId]]})</button>`:''}${fixId in EDIT?`<button onclick="editRestore()">Restore original text</button>`:''}${btnCancel}</div>`}
+ else if(fixStep=='ans'){h=`<h3 style="margin-top:0">Change the right answer</h3>
+  <div class=warn>⚠️ Only do this if you are <b>sure</b>, for example after checking your lecture slides or textbook. The answer you choose will be marked right everywhere in PROGO on this device (Study, Exam and Answers).</div>
+  <p style="margin:8px 0 4px"><b>${esc(q[0])}</b></p><p class=sub style="margin:0 0 6px">Currently marked right: <b>${LET[c]}</b>${fixId in FIX?` (you changed it; the original was ${LET[ORIG[fixId]]})`:''}. Tap the answer you think is right:</p>
+  ${q[1].map((o,j)=>`<button class="fo${j==c?' cur':''}" ${j==c?'disabled':''} onclick="fixSel=${j};fixGo('ans2')"><b>${LET[j]}.</b> ${esc(o)}</button>`).join('')}
+  <div class=acts>${btnBack('menu')}${btnCancel}</div>`}
+ else if(fixStep=='ans2'){h=`<h3 style="margin-top:0">Are you sure?</h3>
+  <p>You are changing the right answer from <b>${LET[q[2]]}</b> to <b>${LET[fixSel]}</b>:</p>
+  <button class="fo sel" disabled><b>${LET[fixSel]}.</b> ${esc(q[1][fixSel])}</button>
+  <div class=warn>If you are wrong, you will learn the wrong answer. You can undo this later with <b>Restore original answer</b>.</div>
+  <div class=acts><button class=primary onclick="fixSave()">Yes, I'm sure – change it</button>${btnBack('ans')}${btnCancel}</div>`}
+ else if(fixStep=='edit'){const d=fixDraft;h=`<h3 style="margin-top:0">Edit the question text</h3>
+  <p class=sub style="margin:0 0 6px">Fix spelling or grammar. Keep the meaning the same – the right answer stays <b>${LET[c]}</b>.</p>
+  <label class=el>Question<textarea id=edq rows=3>${esc(d.q)}</textarea></label>
+  ${d.o.map((o,j)=>`<label class=el>${LET[j]}${j==c?' (marked right)':''}<textarea id=ed${j} rows=2>${esc(o)}</textarea></label>`).join('')}
+  <div id=edmsg></div>
+  <div class=acts><button class=primary onclick="editCheck()">Save changes</button>${btnBack('menu')}${btnCancel}</div>`}
+ else if(fixStep=='edit2'){const d=fixDraft,o=ORIGT[fixId];h=`<h3 style="margin-top:0">Are you sure?</h3>
+  <p class=sub style="margin:0 0 6px">The question will look like this everywhere in PROGO on this device:</p>
+  <p style="margin:8px 0 4px"><b>${esc(d.q)}</b></p>
+  ${d.o.map((x,j)=>`<button class="fo${j==c?' cur':''}" disabled><b>${LET[j]}.</b> ${esc(x)}</button>`).join('')}
+  <div class=warn>You can undo this later with <b>Restore original text</b>. Original question: <i>${esc(o[0])}</i></div>
+  <div class=acts><button class=primary onclick="editSave()">Yes, save it</button>${btnBack('edit')}${btnCancel}</div>`}
+ else if(fixStep=='del'){const R=['It is a duplicate of another question','It does not have 4 real options','None of the options is correct','It is broken or makes no sense'];
+  h=`<h3 style="margin-top:0">Delete this question</h3>
+  <p style="margin:8px 0 4px"><b>${esc(q[0])}</b></p>
+  <p class=sub style="margin:0 0 6px">Why do you want to delete it?</p>
+  ${R.map(r=>`<button class=fo onclick="delWhy=this.textContent;fixGo('del2')">${esc(r)}</button>`).join('')}
+  <div class=acts>${btnBack('menu')}${btnCancel}</div>`}
+ else if(fixStep=='del2'){h=`<h3 style="margin-top:0">Are you sure?</h3>
+  <p>This question will disappear from Study, Exam and Answers on this device:</p>
+  <p style="margin:8px 0"><b>${esc(q[0])}</b></p><p class=sub>Reason: ${esc(delWhy)}</p>
+  <div class=warn>You can bring it back later: in the <b>Answers</b> tab, tap <b>Show deleted questions</b> and then <b>Restore</b>.</div>
+  <div class=acts><button class="primary danger" onclick="delSave()">Yes, delete it</button>${btnBack('del')}${btnCancel}</div>`}
+ $('#fixbox').innerHTML=h;const t=document.querySelector('#fixbox textarea');if(t)t.focus()}
+function editCheck(){const q=$('#edq').value.trim().replace(/\s+/g,' '),o=[0,1,2,3].map(j=>$('#ed'+j).value.trim().replace(/\s+/g,' '));
+ fixDraft={q,o};
+ if(!q||o.some(x=>!x))return $('#edmsg').innerHTML='<div class=warn>The question and all 4 options need some text. If an option is missing, delete the question instead.</div>';
+ if(new Set(o.map(x=>x.toLowerCase())).size<4)return $('#edmsg').innerHTML='<div class=warn>Two options are the same. If the question really has duplicate options, delete it instead.</div>';
+ const Q0=Q(fixId);if(q==Q0[0]&&o.every((x,j)=>x==Q0[1][j]))return $('#edmsg').innerHTML='<div class=warn>Nothing has changed yet.</div>';
+ fixGo('edit2')}
+function fixStore(){LS.set('progo_fix',JSON.stringify(FIX));LS.set('progo_edit',JSON.stringify(EDIT));LS.set('progo_del',JSON.stringify(DEL));fixApply();fixClose();fixRefresh()}
+function fixSave(){if(fixSel===ORIG[fixId])delete FIX[fixId];else{FIX[fixId]=fixSel;rpt('Answer changed',fixId,'Right answer: '+'ABCD'[ORIG[fixId]]+' → '+'ABCD'[fixSel]+' ('+(ORIGT[fixId][1][fixSel]||'')+')')}fixStore()}
+function fixRestore(){delete FIX[fixId];fixStore()}
+function editSave(){const o=ORIGT[fixId],d=fixDraft;if(d.q==o[0]&&d.o.every((x,j)=>x==o[1][j]))delete EDIT[fixId];else{EDIT[fixId]={q:d.q,o:d.o};rpt('Text edited',fixId,'New text: '+d.q+' | '+d.o.join(' | '))}fixStore()}
+function editRestore(){delete EDIT[fixId];fixStore()}
+function delSave(){const id=fixId;DEL[id]={why:delWhy,t:Date.now()};rpt('Deleted',id,'Reason: '+(delWhy||'none given'));fixStore();if(tabNow=='study'&&cur==id)next();else if(tabNow=='exam'&&!X)exHome()}
+function delRestore(id){delete DEL[id];LS.set('progo_del',JSON.stringify(DEL));fixRefresh()}
+function fixRefresh(){if(tabNow=='answers')ansRender();
+ else if(tabNow=='study'&&typeof answered!='undefined'&&cur&&!isDel(cur)){const q=Q(cur);const qh=document.querySelector('#card .qh span');if(qh)qh.textContent=q[0];document.querySelectorAll('#card .opt').forEach((o,d)=>{const j=sord[d];o.lastElementChild.textContent=q[1][j];if(answered){o.classList.toggle('right',j==q[2]);o.classList.toggle('wrong',o.classList.contains('sel')&&j!=q[2])}});const f=document.querySelector('#fb .fixl');if(f)f.outerHTML=fixLink(cur)}
+ else if(tabNow=='exam'&&X&&X.done){X.res=X.ids.map((id,i)=>({id,a:X.ans[i],ok:X.ans[i]===Q(id)[2]}));exResults()}
+ else if(tabNow=='guide')guideRender()}
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const allIds=l=>D[l].map((_,i)=>l+'_'+i).filter(id=>!isDel(id));
+/* ===== shared tabs ===== */
+let tabNow='study';
+function tab(t){tabNow=t;LS.set('progo_tab',t);
+ for(const [k,id] of [['guide','t0'],['study','t1'],['exam','t2'],['answers','t3']])$('#'+id).classList.toggle('on',t==k);
+ const show={guide:['guideView'],study:['studyCtl','studyView','studyFoot'],exam:['examCtl','examView'],answers:['ansCtl','ansView']};
+ for(const k of Object.keys(show))for(const id of show[k])$('#'+id).style.display=t==k?(id.endsWith('Ctl')?'contents':''):'none';
+ if(t=='guide')guideRender();else if(t=='study')next();else if(t=='exam')exMain();else ansRender()}
+/* ===== STUDY (spaced repetition) ===== */
+let S=J('srs',{});for(const k of Object.keys(S))if(k.startsWith('L0_')){S['LX_'+k.slice(3)]=S[k];delete S[k]}
+let mode=LS.get('srs_mode','quick');
+const save=()=>LS.set('srs',JSON.stringify(S));
+const sel=$('#lec');const hasLX=Object.keys(D).some(l=>l.startsWith('LX'));
+const mainL=()=>Object.keys(D).filter(l=>!l.startsWith('LX'));
+let srsTopics=J('srs_topics',mainL());
+sel.innerHTML='<option value=ALL>All lectures</option>'+(hasLX?`<option value=MAIN>All except extra (LX) topics (${mainL().reduce((s,l)=>s+allIds(l).length,0)})</option>`:'')+'<option value=CUSTOM>Choose topics…</option>'+Object.keys(D).map(l=>`<option value=${l}>${l} – ${T[l]} (${allIds(l).length})</option>`).join('');
+sel.value=LS.get('srs_l','ALL').replace(/^L0$/,'LX');if(!sel.value)sel.value='ALL';
+function stpRender(){const b=$('#stp');if(sel.value!='CUSTOM'){b.style.display='none';return}b.style.display='';
+ b.innerHTML=`<details${srsTopics.length?'':' open'}><summary><b>Topics for Study</b> – ${srsTopics.length} of ${Object.keys(D).length} chosen (tap to change)</summary><div class=topics>${Object.keys(D).map(l=>`<label class=tp><input type=checkbox value=${l} ${srsTopics.includes(l)?'checked':''} onchange="stpSet()"><span>${l} – ${esc(T[l])}<small>${allIds(l).length} questions</small></span></label>`).join('')}</div><div class=row><button onclick="stpAll(1)">All</button>${hasLX?'<button onclick="stpAll(2)">All except LX</button>':''}<button onclick="stpAll(0)">None</button></div></details>`}
+function stpSet(){srsTopics=[...document.querySelectorAll('#stp input:checked')].map(x=>x.value);LS.set('srs_topics',JSON.stringify(srsTopics));const d=$('#stp details');const o=d&&d.open;next();const d2=$('#stp details');if(d2&&o)d2.open=true}
+function stpAll(m){srsTopics=m==0?[]:m==1?Object.keys(D):mainL();LS.set('srs_topics',JSON.stringify(srsTopics));next();const d=$('#stp details');if(d)d.open=true}
+let cur=null,answered=false,timer=null,sord=[];
+const pool=()=>{const v=sel.value,out=[];for(const l of Object.keys(D))if(v=='ALL'||v==l||(v=='MAIN'&&!l.startsWith('LX'))||(v=='CUSTOM'&&srsTopics.includes(l)))out.push(...allIds(l));return out};
+const fmt=ms=>{const m=Math.round(ms/MIN);if(m<60)return Math.max(1,m)+'m';const h=ms/36e5;if(h<24)return Math.round(h)+'h';const d=ms/DAY;return d<30?Math.round(d)+'d':(d/30).toFixed(1).replace('.0','')+'mo'};
+const base=s=>Object.assign({grad:false,step:0,streak:0,ivl:1,ease:2.5,lapses:0},s||{});
+function quick(s0,ok){const s=base(s0),now=Date.now();
+ if(ok){if(s.grad){s.ivl=Math.round(s.ivl*2.5);s.due=now+s.ivl*DAY}else{s.streak++;if(s.streak>=2){s.grad=true;s.ivl=1;s.due=now+DAY}else s.due=now+10*MIN}}
+ else{s.grad=false;s.streak=0;s.step=0;s.due=now+6*MIN}return s}
+function anki(s0,r){const s=base(s0),now=Date.now();
+ if(!s.grad){
+  if(r==0){s.step=0;s.due=now+MIN}
+  else if(r==1){s.due=now+(s.step==0?6:10)*MIN}
+  else if(r==2){if(s.step==0){s.step=1;s.due=now+10*MIN}else{s.grad=true;s.ivl=1;s.due=now+DAY}}
+  else{s.grad=true;s.ivl=4;s.due=now+4*DAY}
+ }else{
+  if(r==0){s.grad=false;s.step=1;s.lapses++;s.ease=Math.max(1.3,s.ease-.2);s.ivl=1;s.due=now+10*MIN}
+  else if(r==1){s.ivl=Math.max(s.ivl+1,Math.round(s.ivl*1.2));s.ease=Math.max(1.3,s.ease-.15);s.due=now+s.ivl*DAY}
+  else if(r==2){s.ivl=Math.max(s.ivl+1,Math.round(s.ivl*s.ease));s.due=now+s.ivl*DAY}
+  else{s.ivl=Math.max(s.ivl+1,Math.round(s.ivl*s.ease*1.3));s.ease+=.15;s.due=now+s.ivl*DAY}
+ }s.streak=s.step;return s}
+function setMode(m){mode=m;LS.set('srs_mode',m);next()}
+function pgFresh(fresh,p){if(!fresh.length)return null;var tp={};p.forEach(function(id){var l=id.split('_')[0];(tp[l]=tp[l]||{n:0,f:[]}).n++});var ls=Object.keys(tp);if(ls.length<2)return fresh[0];fresh.forEach(function(id){var t=tp[id.split('_')[0]];if(t)t.f.push(id)});var best=null,bv=9;ls.forEach(function(l){var t=tp[l];if(!t.f.length)return;var v=1-t.f.length/t.n+Math.random()*1e-6;if(v<bv){bv=v;best=l}});if(!best)return fresh[0];var f=tp[best].f;return f[Math.floor(Math.random()*f.length)]}
+function next(){clearTimeout(timer);const now=Date.now(),p=pool();stpRender();
+ $('#m1').classList.toggle('on',mode=='quick');$('#m2').classList.toggle('on',mode=='anki');
+ $('#hint').textContent=mode=='quick'?'Quick mode: right = back in 10 min, and after 2 right in a row it is done until tomorrow. Wrong = back in 6 min until you get it right twice in a row. Just press Next.':'Anki mode: after answering, rate the card yourself with Again / Hard / Good / Easy (the time shows what each does).';
+ const due=p.filter(id=>S[id]&&S[id].due<=now).sort((a,b)=>S[a].due-S[b].due);
+ const fresh=p.filter(id=>!S[id]);
+ const learning=p.filter(id=>S[id]&&!S[id].grad),grad=p.filter(id=>S[id]&&S[id].grad);
+ $('#stats').innerHTML=`<span class=b1>New ${fresh.length}</span><span class=b2>Learning ${learning.length}</span><span class=b3>Due ${due.length}</span><span class=b4>Done ${grad.filter(id=>S[id].due>now).length}</span>`;
+ cur=due[0]||pgFresh(fresh,p)||null;answered=false;sord=cur?perm(Q(cur)[1].length):[];foot(0);
+ if(!cur&&!p.length){$('#card').innerHTML='<div class=panel><b>No topics chosen.</b><p>Tick at least one topic above.</p></div>';return}
+ if(!cur){const soon=p.filter(id=>S[id]).map(id=>S[id].due).sort((a,b)=>a-b)[0];
+  $('#card').innerHTML=`<div class=panel><b>Nothing due right now.</b><p>${soon?'Next card due in '+fmt(Math.max(MIN,soon-now))+'.':'All done!'}</p>${soon?'<button onclick="ahead()">Study ahead now</button>':''}</div>`;
+  if(soon&&soon-now<DAY)timer=setTimeout(()=>{if(tabNow=='study')next()},soon-now+500);return}
+ const q=Q(cur),s=S[cur];const tag=!s?'<span class=t1>new</span>':s.grad?'<span class=t3>review</span>':'<span class=t2>learning'+(mode=='quick'?' · '+(s.streak||0)+'/2':'')+'</span>';
+ $('#card').innerHTML=`<div class=panel><div class=qh><span>${esc(q[0])}</span><span class=pts>(1 point)</span><i class=req>*</i></div><div class=opts>${sord.map(i=>`<div class=opt onclick="pick(${i})"><span class=rad></span><span>${esc(q[1][i])}</span></div>`).join('')}</div><div id=fb></div><div class=mark>${tag}<span style=float:right>${cur.split('_')[0]}</span></div></div>`}
+function foot(state){$('#nx').style.display=(mode=='quick')?'':'none';$('#nx').disabled=state!=1;$('#rate').style.display=(mode=='anki'&&state==1)?'flex':'none'}
+function ahead(){const p=pool().filter(id=>S[id]).sort((a,b)=>S[a].due-S[b].due);if(p[0]){S[p[0]].due=Date.now();next()}}
+function pick(i){if(answered)return;answered=true;const q=Q(cur),ok=i==q[2];wsAdd(cur,ok);
+ document.querySelectorAll('#card .opt').forEach((o,d)=>{const j=sord[d];if(j==i)o.classList.add('sel');if(j==q[2])o.classList.add('right');else if(j==i)o.classList.add('wrong')});
+ const why=q[3]?`<div class=why>${esc(q[3])}</div>`:'';
+ if(mode=='quick'){const s=quick(S[cur],ok);S[cur]=s;save();
+  const when=ok?(s.grad?(s.ivl==1?'Good → 1 day (done for today)':'Good → '+s.ivl+' days'):'Good → 10 min (1 more in a row to finish)'):'Hard → 6 min (needs 2 correct in a row)';
+  $('#fb').innerHTML=`${why}<div class="res ${ok?'g':'h'}">${when}</div>${fixLink(cur)}`;foot(1);$('#nx').focus()}
+ else{const now=Date.now();
+  $('#rate').innerHTML=['Again','Hard','Good','Easy'].map((n,r)=>`<button class="rb r${r}${(!ok&&r==0)?' sug':''}" onclick="rate(${r})"><small>${fmt(anki(S[cur],r).due-now)}</small>${n}<em>${r+1}</em></button>`).join('');
+  $('#fb').innerHTML=`${why}<div class="res ${ok?'g':'h'}">${ok?'Correct':'Wrong'} – now rate the card</div>${fixLink(cur)}`;foot(1)}}
+function rate(r){if(!answered||mode!='anki')return;S[cur]=anki(S[cur],r);save();next()}
+sel.onchange=()=>{LS.set('srs_l',sel.value);next()};
+function resetAll(){const b=$('#rs');if(!b.dataset.c){b.dataset.c=1;b.textContent='Tap again to reset';setTimeout(()=>{delete b.dataset.c;b.textContent='Reset'},3000);return}
+ for(const id of pool())delete S[id];save();delete b.dataset.c;b.textContent='Reset';next()}
+/* ===== EXAM ===== */
+let E=J('progo_exam',{}),X=J('progo_x',null),clockT=null,fin2=false,qq=false;if(X){X.done=false;clockT=setInterval(()=>clk(),1000)}
+const xsave=()=>LS.set('progo_x',X&&!X.done?JSON.stringify({ids:X.ids,ord:X.ord,ans:X.ans,i:X.i,t0:X.t0,fb:X.fb,lim:X.lim||0}):'');
+const saveE=()=>LS.set('progo_exam',JSON.stringify(E));
+const st=id=>E[id]||{st:0,n:0,w:0};
+const retired=id=>st(id).st>=2,missed=id=>st(id).n>0&&st(id).st==0,once=id=>st(id).st==1;
+let exTopics=J('ex_topics',Object.keys(D).filter(l=>!l.startsWith('LX')));
+function pileOf(l){return allIds(l).filter(id=>!retired(id))}
+let WS=J('progo_ws',{});
+function wsAdd(id,ok){const l=id.split('_')[0],a=WS[l]||(WS[l]=[]);a.push(ok?1:0);if(a.length>30)a.splice(0,a.length-30);LS.set('progo_ws',JSON.stringify(WS))}
+const wsMM=()=>Object.keys(E).filter(id=>E[id].w>0&&D[id.split('_')[0]]&&D[id.split('_')[0]][+id.split('_')[1]]&&!isDel(id)&&!retired(id));
+function wsHtml(){const r=Object.keys(D).filter(l=>WS[l]&&WS[l].length).map(l=>{const a=WS[l];return{l,n:a.length,p:Math.round(100*a.reduce((s,x)=>s+x,0)/a.length)}}).sort((x,y)=>x.p-y.p||y.n-x.n),mm=wsMM();
+ if(!r.length)return `<div class=panel><h3>Weak spots</h3><p class=sub>Answer some questions in Study or Exam and your score for each topic will show here, weakest first.</p></div>`;
+ return `<div class=panel><h3>Weak spots</h3><p class=sub>Your score in each topic over your last 30 answers there (Study and Exam), weakest first. <b>Drill</b> starts a 10-question exam on that topic, with the ones you got wrong first.</p>${r.map(o=>`<div class=wsr><span class=wsl>${o.l} – ${esc(T[o.l])}<small>${o.n} answer${o.n>1?'s':''}</small></span><span class=wsb><span style="width:${Math.max(o.p,2)}%" class="${o.p>=60?'ok':'lo'}"></span></span><b class=wsp>${o.p}%</b><button onclick="wsDrill('${o.l}')">Drill</button></div>`).join('')}
+ <div class=row style="margin-top:10px">${mm.length?`<button class=primary onclick="wsMissed()">Practise my ${Math.min(20,mm.length)} most-missed questions</button>`:''}<button id=wsrs onclick="wsReset()">Reset weak spots</button></div></div>`}
+function wsDrill(l){const p=pileOf(l),a=shuf(p.filter(missed)),b=shuf(p.filter(id=>!missed(id))),ids=[...a,...b].slice(0,10);if(ids.length)exStart(ids);else $('#exmsg').innerHTML='<div class=note>Every question in this topic is retired. Reset exam progress to drill it again.</div>'}
+function wsMissed(){const m=wsMM().sort((a,b)=>E[b].w-E[a].w).slice(0,20);if(m.length)exStart(shuf(m))}
+function wsReset(){const b=$('#wsrs');if(!b.dataset.c){b.dataset.c=1;b.textContent='Tap again to reset';setTimeout(()=>{if(b){delete b.dataset.c;b.textContent='Reset weak spots'}},3000);return}WS={};LS.set('progo_ws','{}');exHome()}
+const rpt=(k,id,d)=>{try{if(window.progoReport)progoReport(k,id,(ORIGT[id]||[''])[0],d)}catch(e){}};
+function exMain(){if(X&&!X.done)return exRender();if(X&&X.done)return exResults();exHome()}
+function exHome(){$('#examView').classList.remove('form');X=null;clearInterval(clockT);$('#clock').textContent='';
+ const n=+LS.get('ex_n','29'),fb=LS.get('ex_fb','0')=='1',tl=LS.get('ex_tl','0')=='1',tm=+LS.get('ex_min',LS.get('ex_n','29'));
+ const rows=Object.keys(D).map(l=>{const ids=allIds(l),r=ids.filter(retired).length,m=ids.filter(missed).length;
+  return `<label class=tp><input type=checkbox value=${l} ${exTopics.includes(l)?'checked':''} onchange="exTopic()"><span>${l} – ${T[l]}<small>${ids.length-r} in pile${m?` · ${m} missed`:''}${r?` · ${r} retired`:''}</small></span></label>`}).join('');
+ $('#examView').innerHTML=`<div class=panel><h3>Exam setup</h3><p class=sub>Pick the topics and how many questions you want. Questions you get right <b>first time</b> are retired and will not come back. Questions you get wrong go back in the pile and need <b>2 right in a row</b> to retire.</p>
+ <div class=row><b>Questions:</b><input type=number id=exn min=1 max=200 value=${n} oninput="LS.set('ex_n',this.value);exInfo()"><button onclick="setN(10)">10</button><button onclick="setN(20)">20</button><button onclick="setN(40)">40</button><span id=avail class=sub style="margin:0"></span></div>
+ <div class=row><button onclick="exAll(1)">Select all</button><button onclick="exAll(0)">None</button></div>
+ <div class=topics>${rows}</div>
+ <div class=row><label class=tp style="padding:0"><input type=checkbox id=exfb ${fb?'checked':''} onchange="LS.set('ex_fb',this.checked?'1':'0')"><span>Instant feedback after each answer (practice mode)<small>Off = like the real exam: no answers until you finish</small></span></label></div>
+ <div class=row><label class=tp style="padding:0"><input type=checkbox id=extl ${tl?'checked':''} onchange="LS.set('ex_tl',this.checked?'1':'0');exInfo()"><span>Time limit<small>The exam finishes by itself when the time runs out; unanswered questions count as wrong</small></span></label><input type=number id=exmin min=1 max=300 value=${tm} oninput="LS.set('ex_min',this.value);exInfo()"><span class=sub style="margin:0">minutes</span><button onclick="exAutoMin()">1 min per question</button></div>
+ <div class=row><button class=primary onclick="exStart()">Start exam</button><button id=exrs onclick="exReset()">Reset exam progress</button></div><div id=exmsg></div></div>`+wsHtml();exInfo()}
+function exAutoMin(){const v=Math.max(1,+$('#exn').value||29);$('#exmin').value=v;LS.set('ex_min',v);exInfo()}
+function setN(v){$('#exn').value=v;LS.set('ex_n',v);exInfo()}
+function exTopic(){exTopics=[...document.querySelectorAll('.topics input:checked')].map(x=>x.value);LS.set('ex_topics',JSON.stringify(exTopics));exInfo()}
+function exAll(m){exTopics=m==0?[]:Object.keys(D).filter(l=>m==1||!l.startsWith('LX'));LS.set('ex_topics',JSON.stringify(exTopics));document.querySelectorAll('.topics input').forEach(x=>x.checked=exTopics.includes(x.value));exInfo()}
+function exInfo(){const a=exTopics.reduce((s,l)=>s+pileOf(l).length,0);const t=$('#extl')&&$('#extl').checked?` · time limit ${Math.max(1,+$('#exmin').value||1)} min`:'';$('#avail').textContent=`${a} questions in the pile for the selected topics${t}`}
+function exReset(){const b=$('#exrs');if(!b.dataset.c){b.dataset.c=1;b.textContent='Tap again to reset';setTimeout(()=>{if(b){delete b.dataset.c;b.textContent='Reset exam progress'}},3000);return}E={};saveE();exHome()}
+function exDraw(n,topics){const p=topics.flatMap(pileOf);const ms=shuf(p.filter(missed)),on=shuf(p.filter(once)),fr=shuf(p.filter(id=>st(id).n==0));
+ n=Math.min(n,p.length);const out=[];const take=(a,k)=>{while(k-->0&&a.length&&out.length<n)out.push(a.shift())};
+ take(ms,Math.ceil(n/2));take(on,Math.ceil(n/4));take(fr,n);take(ms,n);take(on,n);return shuf(out)}
+function exStart(ids){const fb=$('#exfb')?$('#exfb').checked:LS.get('ex_fb','0')=='1';
+ if(!ids){const n=Math.max(1,Math.min(200,+$('#exn').value||29));if(!exTopics.length){$('#exmsg').innerHTML='<div class=note>Pick at least one topic.</div>';return}
+  ids=exDraw(n,exTopics);if(!ids.length){$('#exmsg').innerHTML='<div class=note>Every question in these topics is retired. Pick other topics or reset exam progress.</div>';return}
+  if(ids.length<n)$('#exmsg').innerHTML=`<div class=note>Only ${ids.length} questions left in the pile for these topics – starting with ${ids.length}.</div>`}
+ const tlOn=$('#extl')?$('#extl').checked:LS.get('ex_tl','0')=='1',lim=tlOn?Math.round(60*Math.max(1,Math.min(300,+($('#exmin')?$('#exmin').value:LS.get('ex_min','29'))||1))):0;
+ X={ids,ord:ids.map(id=>perm(Q(id)[1].length)),ans:{},i:0,t0:Date.now(),fb,done:false,lim};fin2=false;qq=false;xsave();clearInterval(clockT);clockT=setInterval(clk,1000);exRender();scrollTo(0,0)}
+function clk(){const c=$('#clock');if(!X||X.done){c.textContent='';c.classList.remove('low');return}const s=Math.floor((Date.now()-X.t0)/1000),mm=v=>`${Math.floor(v/60)}:${String(v%60).padStart(2,'0')}`;
+ if(X.lim){const left=X.lim-s;if(left<=0){c.textContent='';c.classList.remove('low');return exFinish(true)}c.textContent=`${Object.keys(X.ans).length}/${X.ids.length} answered · ⏱ ${mm(left)} left`;c.classList.toggle('low',left<=60)}
+ else c.textContent=`${Object.keys(X.ans).length}/${X.ids.length} answered · ${mm(s)}`}
+function fqHtml(i){const x=X,q=Q(x.ids[i]),a=x.ans[i],fbk=x.fb&&a!==undefined,miss=fin2&&a===undefined;
+ return `<div class="fq${miss?' miss':''}" id=fq${i}><div class=qh><span class=num>${i+1}.</span><span><span>${esc(q[0])}</span><span class=pts>(1 point)</span><i class=req>*</i></span></div><div class=opts>${xo(x,i).map(j=>{let c='opt';if(fbk){if(j==a)c+=' sel';if(j==q[2])c+=' right';else if(j==a)c+=' wrong'}else if(j==a)c+=' sel';return `<div class="${c}" onclick="exPick(${j},${i})"><span class=rad></span><span>${esc(q[1][j])}</span></div>`}).join('')}</div>${fbk&&q[3]?`<div class=why>${esc(q[3])}</div>`:''}${miss?'<div class=ferr>This question is required.</div>':''}</div>`}
+function fsubHtml(){const x=X,un=x.ids.length-Object.keys(x.ans).length;return `${fin2&&un?`<div class=ferr style="margin:0 0 12px">${un} unanswered – tap Submit again to submit anyway.</div>`:''}<button class=fsend id=exfin onclick="exFinish()">Submit</button><button class=fquit id=exq onclick="exQuit()">${qq?'Tap again – answers will not count':'Quit exam'}</button>`}
+function exRender(){const x=X;clk();const v=$('#examView');v.classList.add('form');
+ v.innerHTML=`<div class=fhead><div class=ftitle>__SUBJECT__</div><div class=fdesc>Practice test · ${x.ids.length} questions${x.lim?` · ${Math.round(x.lim/60)} min`:''}${x.fb?' · answers shown as you go':''}</div><div class=freq>* Required</div></div>${x.ids.map((id,i)=>fqHtml(i)).join('')}<div class=fsub id=fsub>${fsubHtml()}</div><div class=ffoot>PROGO practice copy of the test form. Your answers are saved only on this device.</div>`}
+function exGo(i){if(!X||X.done||i<0||i>=X.ids.length)return;X.i=i;const e=document.getElementById('fq'+i);if(e)e.scrollIntoView({block:'start'})}
+function exPick(j,i){if(!X||X.done)return;if(i===undefined)i=X.i;if(X.fb&&X.ans[i]!==undefined)return;X.ans[i]=j;X.i=i;qq=false;xsave();const e=document.getElementById('fq'+i);if(e)e.outerHTML=fqHtml(i);const f=document.getElementById('fsub');if(f)f.innerHTML=fsubHtml();clk()}
+function exQuit(){if(!X||X.done)return;if(Object.keys(X.ans).length&&!qq){qq=true;const f=document.getElementById('fsub');if(f)f.innerHTML=fsubHtml();return}X=null;qq=false;xsave();$('#examView').classList.remove('form');exHome()}
+function exFinish(timeUp){if(!X||X.done)return;const un=X.ids.length-Object.keys(X.ans).length;if(un>0&&!fin2&&!timeUp){fin2=true;exRender();const m=document.querySelector('.fq.miss');if(m)m.scrollIntoView({block:'center'});return}
+ X.done=true;X.timeUp=!!timeUp;xsave();X.t1=timeUp&&X.lim?X.t0+X.lim*1000:Date.now();clearInterval(clockT);X.res=X.ids.map((id,i)=>({id,a:X.ans[i],ok:X.ans[i]===Q(id)[2]}));
+ for(const r of X.res){if(r.a===undefined)continue;wsAdd(r.id,r.ok);const s=E[r.id]||(E[r.id]={st:0,n:0,w:0});const first=s.n==0;r.first=first&&r.ok;s.n++;if(r.ok)s.st=first?2:Math.min(2,s.st+1);else{s.st=0;s.w++}}
+ saveE();X.wrongOnly=X.res.some(r=>r.a!==undefined&&!r.ok);exResults()}
+function exResults(){$('#examView').classList.remove('form');scrollTo(0,0);const x=X,N=x.ids.length,c=x.res.filter(r=>r.ok).length,pct=Math.round(100*c/N),wr=x.res.filter(r=>r.a!==undefined&&!r.ok),un=x.res.filter(r=>r.a===undefined).length;
+ const sec=Math.round((x.t1-x.t0)/1000);const pile=exTopics.reduce((s,l)=>s+pileOf(l).length,0);
+ const list=x.res.map((r,i)=>({r,i})).filter(o=>!x.wrongOnly||o.r.a===undefined||!o.r.ok);
+ $('#clock').textContent='';
+ $('#examView').innerHTML=`<div class=panel><h3>Results</h3><div class="big ${pct>=60?'pass':'fail'}">${c} / ${N} &nbsp; ${pct}%</div><p class=sub>${pct>=60?'Pass':'Below the 60% pass mark'} · ${x.timeUp?'⏱ Time ran out · ':''}${Math.floor(sec/60)}m ${sec%60}s${x.lim?` of ${Math.round(x.lim/60)} min`:''}${un?` · ${un} unanswered`:''} · ${x.res.filter(r=>r.first).length} right first time → retired · ${wr.length} wrong → back in the pile</p>${(()=>{const bt={};x.res.forEach(r=>{const l=r.id.split('_')[0];bt[l]=bt[l]||[0,0];bt[l][1]++;if(r.ok)bt[l][0]++});const k=Object.keys(bt);return k.length>1?`<p class=bytop><b>By topic:</b> ${k.sort((a,b)=>bt[a][0]/bt[a][1]-bt[b][0]/bt[b][1]).map(l=>`${l} ${bt[l][0]}/${bt[l][1]}`).join(' · ')}</p>`:''})()}
+ <div class=row>${wr.length?`<button class=primary onclick="exStart(X.res.filter(r=>r.a!==undefined&&!r.ok).map(r=>r.id))">Retry the ${wr.length} wrong</button>`:''}<button class="${wr.length?'':'primary'}" onclick="X=null;exHome()">New exam</button><button onclick="X.wrongOnly=!X.wrongOnly;exResults()">${x.wrongOnly?'Show all questions':'Show wrong only'}</button></div>
+ <p class=sub style="margin:0">Pile for the selected topics: ${pile} questions left.</p></div>
+ ${list.map(({r,i})=>{const q=Q(r.id);return `<div class="panel fq"><div class=qh><span class=num>${i+1}.</span><span><span>${esc(q[0])}</span><span class=pts>(${r.ok?1:0}/1 point)</span></span></div><div class=opts>${xo(x,i).map(j=>`<div class="opt${j==q[2]?' right':j==r.a?' wrong':''}${j==r.a?' sel':''}"><span class=rad></span><span>${esc(q[1][j])}</span></div>`).join('')}</div>${q[3]?`<div class=why>${esc(q[3])}</div>`:''}<div class=you>${r.a===undefined?'Not answered':r.ok?'Correct':'Wrong'} · ${r.id.split('_')[0]}</div></div>`}).join('')}`}
+/* ===== GUIDE ===== */
+function guideRender(){$('#lectab').innerHTML=Object.keys(D).map(l=>`<tr><td><b>${l}</b></td><td>${esc(T[l])}</td><td style="text-align:right">${allIds(l).length}</td></tr>`).join('')}
+/* ===== PROGRESS EXPORT / IMPORT ===== */
+function pgData(){return JSON.stringify({app:'PROGO',v:1,t:Date.now(),srs:S,exam:E,mode:mode,topics:exTopics,stopics:srsTopics,ws:WS,fix:FIX,edit:EDIT,del:DEL})}
+function pgMsg(t,ok){$('#pgmsg').innerHTML=`<div class=note style="${ok?'background:#dff0d8;border-color:#d6e9c6;color:#3c763d':''}">${esc(t)}</div>`}
+function pgDownload(){const b=new Blob([pgData()],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='progo-progress-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();pgMsg('Saved. Send the file to yourself (WhatsApp, email, cloud drive), then use Import on the other device.',1)}
+async function pgZip(s){const b=new Blob([new TextEncoder().encode(s)]).stream().pipeThrough(new CompressionStream('deflate-raw'));const u=new Uint8Array(await new Response(b).arrayBuffer());let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function pgUnzip(c){const t=atob(c.replace(/\s+/g,'').replace(/-/g,'+').replace(/_/g,'/'));const u=Uint8Array.from(t,ch=>ch.charCodeAt(0));return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
+async function pgCopy(){let code;try{code='P2:'+await pgZip(pgData())}catch(e){code='PROGO1:'+btoa(unescape(encodeURIComponent(pgData())))}const ta=$('#pgcode');
+ const done=()=>pgMsg('Code copied. Paste it into a message to yourself, then paste it into Import on the other device.',1);
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(done,()=>{ta.value=code;ta.select();pgMsg('Could not copy automatically. The code is in the box below, so select it all and copy it.')});
+ else{ta.value=code;ta.select();pgMsg('The code is in the box below. Select it all and copy it.')}}
+let pgArmed=false;
+async function pgApply(txt){txt=(txt||'').trim();if(txt.startsWith('P2:')){try{txt=await pgUnzip(txt.slice(3))}catch(e){return pgMsg('That code is incomplete or damaged. Copy the whole code again.')}}return pgApply0(txt)}
+function pgApply0(txt){let d;try{txt=txt.trim();if(txt.startsWith('PROGO1:')){const r=atob(txt.slice(7).replace(/\s+/g,''));try{txt=decodeURIComponent(escape(r))}catch(e){txt=r}}d=JSON.parse(txt)}catch(e){return pgMsg('That does not look like a PROGO progress file or code.')}
+ if(!d||d.app!='PROGO'||typeof d.srs!='object'||typeof d.exam!='object')return pgMsg('That does not look like a PROGO progress file or code.');
+ const have=Object.keys(S).length+Object.keys(E).length;
+ if(have&&!pgArmed){pgArmed=true;setTimeout(()=>pgArmed=false,6000);return pgMsg(`This replaces the progress on this device (${Object.keys(S).length} study cards, ${Object.keys(E).length} exam questions). Press Import again to continue.`)}
+ pgArmed=false;S=d.srs;E=d.exam;if(Array.isArray(d.topics)){exTopics=d.topics;LS.set('ex_topics',JSON.stringify(exTopics))}if(d.mode){mode=d.mode;LS.set('srs_mode',mode)}if(Array.isArray(d.stopics)){srsTopics=d.stopics;LS.set('srs_topics',JSON.stringify(srsTopics))}if(d.ws&&typeof d.ws=='object'){WS=d.ws;LS.set('progo_ws',JSON.stringify(WS))}
+ if(d.fix&&typeof d.fix=='object'){FIX={};for(const k in d.fix)if(k in ORIG&&Number.isInteger(d.fix[k]))FIX[k]=d.fix[k];LS.set('progo_fix',JSON.stringify(FIX))}
+ if(d.edit&&typeof d.edit=='object'){EDIT={};for(const k in d.edit){const e=d.edit[k];if(k in ORIG&&e&&typeof e.q=='string'&&Array.isArray(e.o)&&e.o.length==4)EDIT[k]={q:e.q,o:e.o.map(String)}}LS.set('progo_edit',JSON.stringify(EDIT))}
+ if(d.del&&typeof d.del=='object'){DEL={};for(const k in d.del)if(k in ORIG)DEL[k]=d.del[k];LS.set('progo_del',JSON.stringify(DEL))}
+ fixApply();
+ save();saveE();pgMsg(`Imported ${Object.keys(S).length} study cards and ${Object.keys(E).length} exam questions.`,1)}
+function pgFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{pgApply(String(r.result));inp.value=''};r.readAsText(f)}
+function pgPaste(){const v=$('#pgcode').value;if(!v.trim())return pgMsg('Paste a code into the box first.');pgApply(v)}
+/* ===== ANSWERS ===== */
+var H={};function hIndex(){for(const l of Object.keys(D))H[l]=D[l].map(q=>(q[0]+' '+q[1].join(' ')+' '+q[3]).toLowerCase())}hIndex();H.__ready=1;
+let showDel=false;
+const alec=$('#alec');alec.innerHTML='<option value=ALL>All lectures</option>'+Object.keys(D).map(l=>`<option value=${l}>${l} – ${T[l]}</option>`).join('');
+let aT=null;
+function ansSoon(){clearTimeout(aT);aT=setTimeout(ansRender,120)}
+function ansRender(){const terms=$('#asrch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const re=terms.length?new RegExp('('+terms.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi'):null;
+ const hl=t=>re?t.split(re).map((p,i)=>i%2?`<mark>${esc(p)}</mark>`:esc(p)).join(''):esc(t);
+ let out='',tot=0;
+ for(const l of Object.keys(D)){if(alec.value!='ALL'&&alec.value!=l)continue;let rows='',n=0;
+  D[l].forEach((q,i)=>{const id=l+'_'+i;if(isDel(id)!=showDel)return;if(terms.length&&!terms.every(t=>H[l][i].includes(t)))return;n++;
+   if(showDel){rows+=`<div class="panel deleted"><div class=qh><span class=num>${i+1}.</span><span>${hl(q[0])}</span></div><p class=sub style="margin:6px 0">Deleted by you: ${esc(DEL[id].why||'')}</p><button onclick="delRestore('${id}')">Restore this question</button></div>`;return}
+   rows+=`<div class=panel><div class=qh><span class=num>${i+1}.</span><span>${hl(q[0])}${fixBadge(l+'_'+i)}</span></div><div class=opts>${q[1].map((o,j)=>`<div class="opt${j==q[2]?' right sel':''}"><span class=rad></span><span>${hl(o)}</span></div>`).join('')}</div>${q[3]?`<div class=why>${hl(q[3])}</div>`:''}${fixLink(l+'_'+i)}</div>`});
+  if(n){tot+=n;out+=`<div class=sec>${l} &nbsp; ${esc(T[l])} <span style="float:right;font-weight:normal">${n}</span></div>${rows}`}}
+ const nd=Object.keys(DEL).filter(k=>k in ORIG).length;
+ const bar=nd||showDel?`<div class=row style="margin:0 0 10px"><button onclick="showDel=!showDel;ansRender()">${showDel?'Back to all questions':'Show deleted questions ('+nd+')'}</button></div>`:'';
+ $('#ansView').innerHTML=bar+(out||`<div class=panel>${showDel?'You have not deleted any questions.':'No questions match.'}</div>`);$('#acount').textContent=tot+' shown'}
+/* ===== keyboard ===== */
+document.addEventListener('keydown',e=>{if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName))return;if(fixId!==null){if(e.key=='Escape')fixClose();return}
+ if(tabNow=='study'){
+  if(!answered&&/^[1-5]$/.test(e.key))pick(+e.key-1);
+  else if(answered&&mode=='anki'){if(/^[1-4]$/.test(e.key))rate(+e.key-1);else if(e.key=='Enter'||e.key==' '){e.preventDefault();rate(2)}}
+  else if(answered&&mode=='quick'&&(e.key=='Enter'||e.key==' ')){e.preventDefault();next()}
+ }});
+{const t0=LS.get('progo_tab','guide');tab(['guide','study','exam','answers'].includes(t0)?t0:'guide')}</script><script>
+{const K='medicalethics:firstopen_sent';function sbPost(t,o){return fetch('https://xfiqxgmlespbsjtixlwp.supabase.co/rest/v1/'+t,{method:'POST',headers:{'apikey':'sb_publishable_UF8zB136KK_fF0F66xqjWQ_dKUuGtof','Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(o),keepalive:true})}const ua=navigator.userAgent||'';const os=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?(/Mobile/.test(ua)?'Android phone':'Android tablet'):/Windows/.test(ua)?'Windows computer':/Mac OS X|Macintosh/.test(ua)?'Mac':/CrOS/.test(ua)?'Chromebook':/Linux/.test(ua)?'Linux computer':'Unknown device';
+const br=/Edg\//.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung Internet':/OPR\//.test(ua)?'Opera':/Firefox|FxiOS/.test(ua)?'Firefox':/CriOS|Chrome\//.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'other browser';
+let sent=false;try{sent=localStorage.getItem(K)==='1'}catch(e){sent=true}
+if(!sent&&navigator.onLine!==false){sbPost('progo_events',{app:'Medical Ethics',device:os,browser:br}).then(r=>{if(r.ok)try{localStorage.setItem(K,'1')}catch(e){}}).catch(()=>{})}}
+</script><script>
+function progoReport(k,id,q,d){try{if(navigator.onLine===false)return;const K='medicalethics:reported';let R={};try{R=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const rk=k+'|'+id;if(R[rk])return;R[rk]=1;try{localStorage.setItem(K,JSON.stringify(R))}catch(e){}
+function sbPost(t,o){return fetch('https://xfiqxgmlespbsjtixlwp.supabase.co/rest/v1/'+t,{method:'POST',headers:{'apikey':'sb_publishable_UF8zB136KK_fF0F66xqjWQ_dKUuGtof','Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(o),keepalive:true})}const ua=navigator.userAgent||'';const os=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?(/Mobile/.test(ua)?'Android phone':'Android tablet'):/Windows/.test(ua)?'Windows computer':/Mac OS X|Macintosh/.test(ua)?'Mac':/CrOS/.test(ua)?'Chromebook':/Linux/.test(ua)?'Linux computer':'Unknown device';
+sbPost('progo_reports',{app:'Medical Ethics',kind:String(k).slice(0,40),qid:String(id).slice(0,20),question:String(q||'').slice(0,1500),detail:String(d||'').slice(0,1500),device:os}).catch(()=>{})}catch(e){}}
+</script><script src="../sync.js"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{})</script></body></html>

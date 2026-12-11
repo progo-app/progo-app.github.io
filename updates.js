@@ -2,6 +2,7 @@
    Each entry: d = date added, f = subject folder, t = 'new' | 'updated', n = short note.
    Year and subject come from where the link sits on the hub, so entries never need them. */
 var PROGO_UPDATES=[
+ {d:'2026-12-11',f:'medical-ethics',t:'new',n:'new subject: 29 questions from the 2025/26 test, in the Microsoft Forms style'},
  {d:'2026-12-10',f:'biology1-ct1',t:'new',n:'434 questions'},
  {d:'2026-12-10',f:'biology1-ct2',t:'updated',n:'+72 questions from this year\'s 2026/27 paper'},
  {d:'2026-12-10',f:'medical-informatics-ct1',t:'new',n:'new subject'},
@@ -41,7 +42,7 @@ var CSS='a.c .up-l{display:inline-block;font:700 10px/1 system-ui,sans-serif;let
 '#up-log .e{padding:7px 2px;border-bottom:1px solid #e6e9ee;font-size:14px}#up-log .e:last-child{border:0}#up-log .dt{color:#8a97a6;font-size:12px;margin-right:6px}';
 
 /* existing students: subjects with real saved progress count as studied (runs once) */
-var PREFIX={"anatomy-ct1": "anatomyct1tap2", "anatomy-ct2": "anatomyct2tap2", "anatomy-ct3": "anatomyct3tap2", "anatomy-ct4": "anatomyct4tap2", "anatomy-ct5": "anatomyct5tap2", "anatomy-ct6": "anatomyct6tap2", "biology1-ct1": "biology1ct1y2", "biology1-ct2": "biology1ct2y2", "first-aid": "firstaidm4", "histology1-ct": "histology1", "histology2-final": "histology2", "internal-prop": "internalprop", "medical-ecology": "medicalecology", "medical-informatics-ct1": "medicalinformaticsct1", "medical-informatics-ct3": "medicalinformaticsct3", "microbiology2-ct": "microbiology2single", "pathoanatomy1-ct1": "pathoanatomyct1", "pathoanatomy1-ct2": "pathoanatomyct2", "pathophysiology1-ct2": "pathophysct2", "physiology1-blood": "physiology1blood", "physiology1-cvs": "physiology1cvs", "physiology1-respiration": "physiology1respiration", "surgery-prop": "surgery", "pathophysiology1-ct1": "pathophysct1"};
+var PREFIX={"anatomy-ct1": "anatomyct1tap2", "anatomy-ct2": "anatomyct2tap2", "anatomy-ct3": "anatomyct3tap2", "anatomy-ct4": "anatomyct4tap2", "anatomy-ct5": "anatomyct5tap2", "anatomy-ct6": "anatomyct6tap2", "biology1-ct1": "biology1ct1y2", "biology1-ct2": "biology1ct2y2", "first-aid": "firstaidm4", "histology1-ct": "histology1", "histology2-final": "histology2", "internal-prop": "internalprop", "medical-ecology": "medicalecology", "medical-informatics-ct1": "medicalinformaticsct1", "medical-informatics-ct3": "medicalinformaticsct3", "microbiology2-ct": "microbiology2single", "pathoanatomy1-ct1": "pathoanatomyct1", "pathoanatomy1-ct2": "pathoanatomyct2", "pathophysiology1-ct2": "pathophysct2", "physiology1-blood": "physiology1blood", "physiology1-cvs": "physiology1cvs", "physiology1-respiration": "physiology1respiration", "surgery-prop": "surgery", "pathophysiology1-ct1": "pathophysct1", "medical-ethics": "medicalethics"};
 function seed(){if(g('progo_use_seeded',0))return;var u=g('hub:use',{}),d1=new Date(now()-8*DAY).toISOString().slice(0,10),d2=new Date(now()-7*DAY).toISOString().slice(0,10);
  Object.keys(PREFIX).forEach(function(f){var srs=g(PREFIX[f]+':srs',{});if(srs&&typeof srs==='object'&&Object.keys(srs).length>=20&&!(u[f]&&u[f].length>=2))u[f]=[d1,d2]});
  s('hub:use',u);s('progo_use_seeded',1)}
