@@ -38,6 +38,7 @@ window.progoRemap=function(D,P){
  try{ovDeletes(D,P)}catch(e){}
  try{
   var cur=layout(D),LK=P+'progo_layout',stored=localStorage.getItem(LK);
+  window.PROGO_POS2SID=parse(cur);
   if(stored===cur)return;
   var oldStr=stored||window.PROGO_LEGACY||'';
   if(!oldStr||oldStr===cur){localStorage.setItem(LK,cur);return}

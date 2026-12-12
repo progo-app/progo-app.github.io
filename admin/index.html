@@ -19,9 +19,10 @@ label.l{display:block;font-size:12px;color:#6b7787;margin:10px 0 4px;font-weight
 .stmt{border-top:1px solid #eef1f5;padding-top:8px;margin-top:8px}
 .bar{height:8px;background:#295f99;border-radius:4px}
 .ok{color:#2e7d32}.bad{color:#c62828}
+table.t{width:100%;border-collapse:collapse;font-size:14px}table.t th{text-align:left;color:#6b7787;font-weight:600;font-size:12px;padding:6px 6px;border-bottom:1px solid #d8dee6;cursor:pointer;white-space:nowrap}table.t td{padding:7px 6px;border-bottom:1px solid #eef1f5;vertical-align:top}table.t tr.u{cursor:pointer}table.t tr.u:hover td{background:#f5f8fb}.scroll{overflow-x:auto}
 </style></head><body>
 <header><b>PROGO admin</b><span id=who class=muted style="color:#dbe7f5"></span><a href="../">← Back to PROGO</a></header>
-<nav id=tabs><button data-t=reports class=on>Reports</button><button data-t=questions>Questions</button><button data-t=inbox>Messages</button><button data-t=stats>Stats</button></nav>
+<nav id=tabs><button data-t=reports class=on>Reports</button><button data-t=questions>Questions</button><button data-t=inbox>Messages</button><button data-t=activity>Activity</button><button data-t=stats>Stats</button></nav>
 <div class=w id=main><div class=card>Loading…</div></div>
 <div class=msg id=msg></div>
 <script src="../ids.js"></script>
@@ -55,7 +56,7 @@ function qText(B,x){var e=eff(B,x);if(isStmt(B))return e.q+' '+x.q[1].map(functi
 /* ---------- tabs ---------- */
 var TAB='reports';
 document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){go(b.dataset.t)}});
-function go(t,arg){TAB=t;document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});({reports:showReports,questions:showQuestions,inbox:showInbox,stats:showStats})[t](arg)}
+function go(t,arg){TAB=t;document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});({reports:showReports,questions:showQuestions,inbox:showInbox,stats:showStats,activity:showActivity})[t](arg)}
 
 /* ---------- reports ---------- */
 var REP=null,RF='open';
@@ -128,6 +129,38 @@ async function showInbox(){main.innerHTML='<div class=card>Loading…</div>';var
   '<a class=b href="https://supabase.com/dashboard/project/xfiqxgmlespbsjtixlwp/storage/buckets/progo-papers" target=_blank rel=noopener style="display:inline-block;text-decoration:none;color:#295f99;border:1px solid #c5d0dc;border-radius:7px;padding:7px 12px">Open the files in Supabase ↗</a>':'<div class="card muted">No uploads yet.</div>')+
   '<h3 style="margin-top:20px">Feedback ('+r.feedback.length+')</h3>'+(r.feedback.length?r.feedback.map(function(f){return '<div class=card><span class=pill>'+esc(f.kind||'Other')+'</span><span class=muted>'+fmtD(f.created_at)+(f.username?' · '+esc(f.username):'')+(f.contact?' · '+esc(f.contact):'')+'</span><div style="margin-top:6px;white-space:pre-wrap">'+esc(f.message)+'</div></div>'}).join(''):'<div class="card muted">No feedback yet.</div>')}
 
+
+/* ---------- activity ---------- */
+var ACT={days:7,sort:'answers'},APPF=null;
+async function appFolders(){if(APPF)return APPF;try{APPF=JSON.parse(sessionStorage.getItem('adm_appf')||'null')}catch(e){}if(APPF)return APPF;APPF={};var S=await subjects();
+ await Promise.all(S.map(async function(x){try{var h=await (await fetch('../'+x.f+'/index.html')).text();var m=h.match(/progoRemap\(D,"([a-z0-9]+):"\)/);if(m)APPF[m[1]]=x}catch(e){}}));
+ try{sessionStorage.setItem('adm_appf',JSON.stringify(APPF))}catch(e){}return APPF}
+function mins(m){return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+'m'}
+async function showActivity(){main.innerHTML='<div class=card>Loading activity…</div>';var r=await rpc('progo_admin_activity',{days:ACT.days});if(!r.ok)return main.innerHTML='<div class="card bad">'+esc(r.msg)+'</div>';
+ var A=await appFolders(),nm=function(a){return A[a]?A[a].title:a};
+ var tot=(r.daily||[]).reduce(function(t,d){t.a+=d.answers;t.m+=d.minutes;return t},{a:0,m:0}),mx=Math.max.apply(null,(r.daily||[]).map(function(d){return d.answers}).concat([1]));
+ var users=(r.users||[]).slice().sort(function(a,b){var k=ACT.sort;if(k==='username')return a.username<b.username?-1:1;if(k==='last_active')return a.last_active<b.last_active?1:-1;return (b[k]||0)-(a[k]||0)});
+ main.innerHTML='<div class=row style="margin-bottom:10px">'+[1,7,30].map(function(d){return '<button class="b'+(ACT.days===d?' p':'')+'" data-d='+d+'>'+(d===1?'Last 24 h':'Last '+d+' days')+'</button>'}).join('')+'</div>'+
+  '<div class=row>'+[['Questions answered',tot.a],['Time studying',mins(tot.m)],['Signed-in users',(r.users||[]).length],['Guests',r.guests.devices+' devices'],['Came back on 2+ days',r.returning]].map(function(c){return '<div class=card><div class=muted>'+c[0]+'</div><div style="font-size:21px;font-weight:700">'+c[1]+'</div></div>'}).join('')+'</div>'+
+  '<div class=card><b>Answers per day</b>'+(r.daily||[]).map(function(d){return '<div class=row style="align-items:center;margin-top:6px"><span class=muted style="flex:0 0 52px;min-width:0">'+esc(String(d.d).slice(5))+'</span><div style="flex:1"><div class=bar style="width:'+Math.round(100*d.answers/mx)+'%"></div></div><span class=muted style="flex:0 0 150px;min-width:0;text-align:right">'+d.answers+' · '+d.people+' people · '+mins(d.minutes)+'</span></div>'}).join('')+'</div>'+
+  '<div class=card><b>Signed-in users</b> <span class=muted>(tap a name for their day-by-day)</span><div class=scroll><table class=t><tr>'+[['username','User'],['answers','Answers'],['acc','Right %'],['minutes','Time'],['active_days','Days'],['exam_answers','Exam qs'],['last_active','Last active']].map(function(c){return '<th data-s='+c[0]+'>'+c[1]+(ACT.sort===c[0]?' ▾':'')+'</th>'}).join('')+'<th>Subjects</th></tr>'+
+  users.map(function(x){return '<tr class=u data-u="'+esc(x.username)+'"><td><b>'+esc(x.username)+'</b></td><td>'+x.answers+'</td><td>'+x.acc+'%</td><td>'+mins(x.minutes)+'</td><td>'+x.active_days+'</td><td>'+x.exam_answers+'</td><td class=muted>'+fmtD(x.last_active)+'</td><td class=muted>'+esc((x.apps||[]).map(nm).join(', '))+'</td></tr>'}).join('')+'</table></div>'+(users.length?'':'<div class=muted>No signed-in activity yet.</div>')+
+  '<div class=muted style="margin-top:6px">Guests: '+r.guests.answers+' answers, '+mins(r.guests.minutes)+' from '+r.guests.devices+' devices (no names).</div></div>'+
+  '<div class=card><b>Subjects</b><div class=scroll><table class=t><tr><th>Subject</th><th>Answers</th><th>People</th><th>Right %</th></tr>'+(r.subjects||[]).map(function(x){return '<tr><td>'+esc(nm(x.app))+'</td><td>'+x.answers+'</td><td>'+x.people+'</td><td>'+x.acc+'%</td></tr>'}).join('')+'</table></div></div>'+
+  '<div class=card><b>Most-missed questions</b> <span class=muted>(15+ answers, all time). A very low right % often means the answer key is wrong.</span><div id=hard class=muted style="margin-top:6px">'+((r.hardest||[]).length?'Loading question text…':'Not enough answers yet.')+'</div></div>';
+ main.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){ACT.days=+b.dataset.d;showActivity()}});
+ main.querySelectorAll('th[data-s]').forEach(function(t){t.onclick=function(){ACT.sort=t.dataset.s;showActivity()}});
+ main.querySelectorAll('tr.u').forEach(function(t){t.onclick=function(){showUser(t.dataset.u)}});
+ if((r.hardest||[]).length){var out=[];for(var i=0;i<r.hardest.length;i++){var h=r.hardest[i],sub=A[h.app],txt='(question not found: it may have been edited)';
+   if(sub){try{var B=await bank(sub.f),x=B.Q.find(function(q){return q.sid===h.sid});if(x)txt=eff(B,x).q}catch(e){}}
+   out.push('<div class=card style="margin:6px 0"><span class="pill'+(h.acc<25?' del':'')+'">'+h.acc+'% right</span><span class=muted>'+h.n+' answers · '+esc(sub?sub.title:h.app)+'</span><div style="margin-top:4px;color:#1f2a37">'+esc(txt)+'</div>'+(sub?'<button class=b data-f="'+esc(sub.f)+'" data-q="'+esc(String(txt).slice(0,80))+'">Open in editor</button>':'')+'</div>')}
+  var hd=document.getElementById('hard');if(hd){hd.innerHTML=out.join('');hd.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){go('questions',{f:b.dataset.f,search:b.dataset.q})}})}}}
+async function showUser(who){main.innerHTML='<div class=card>Loading '+esc(who)+'…</div>';var r=await rpc('progo_admin_user',{who:who,days:30});if(!r.ok)return main.innerHTML='<div class="card bad">'+esc(r.msg)+'</div>';
+ var A=await appFolders(),days={};(r.daily||[]).forEach(function(x){(days[x.d]=days[x.d]||[]).push(x)});
+ main.innerHTML='<button class=b id=uback>← Activity</button><div class=card style="margin-top:8px"><div style="font-size:20px;font-weight:700">'+esc(r.who)+'</div><div class=muted>'+(r.account?'Account since '+fmtD(r.account.created)+' · last seen '+fmtD(r.account.last_seen):'')+'</div></div>'+
+  (Object.keys(days).length?Object.keys(days).sort().reverse().map(function(d){var L=days[d],a=L.reduce(function(t,x){return t+x.answers},0),m=L.reduce(function(t,x){return t+x.minutes},0);
+   return '<div class=card><b>'+esc(d)+'</b> <span class=muted>· '+a+' answers · '+mins(m)+'</span>'+L.map(function(x){return '<div class=row style="margin-top:4px"><span>'+esc(A[x.app]?A[x.app].title:x.app)+'</span><span class=muted style="text-align:right">'+x.answers+' answers · '+x.acc+'% right · '+mins(x.minutes)+(x.exam_answers?' · '+x.exam_answers+' in exams':'')+'</span></div>'}).join('')+'</div>'}).join(''):'<div class="card muted">No activity in the last 30 days.</div>');
+ document.getElementById('uback').onclick=function(){showActivity()}}
 /* ---------- stats ---------- */
 async function showStats(){main.innerHTML='<div class=card>Loading…</div>';var r=await rpc('progo_admin_stats');if(!r.ok)return main.innerHTML='<div class="card bad">'+esc(r.msg)+'</div>';
  var mx=Math.max.apply(null,(r.days||[]).map(function(d){return d.dv}).concat([1]));

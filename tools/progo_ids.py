@@ -64,6 +64,9 @@ def add(folder):
         p = re.search(r'progoRemap\(D,("[a-z0-9]+:")\)', s).group(1)
         s = s.replace('const ORIG=', 'window.progoOverApply&&progoOverApply(D,' + st + ',' + p + ');\n' + 'const ORIG=', 1)
         print(folder + ': admin corrections hook added')
+    if 'Good to know</h3><ul>' in s and '<b>Study activity.</b>' not in s:
+        s = s.replace('Good to know</h3><ul>', 'Good to know</h3><ul>' + "<li><b>Study activity.</b> What you answer here and how long you study is saved to help improve PROGO. If you're signed in, it's saved with your account.</li>", 1)
+        print(folder + ': Study activity line added to the Guide')
     open(f, 'w', encoding='utf-8').write(s)
 
 def check(old, new):

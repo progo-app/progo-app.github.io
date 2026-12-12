@@ -273,8 +273,23 @@ function adminUI(){var on=isAdmin();
  panels.forEach(function(box){var l=box.querySelector('.pgx-admlink');if(on&&!l&&signedIn()){var d=document.createElement('div');d.className='pgx-admlink';d.style.marginTop='8px';
   d.innerHTML='<a href="'+new window.URL('/admin/',location.href).href+'" style="font-weight:600">✎ Open admin</a>';box.appendChild(d)}})}
 
+/* ---------- study activity (described in each Guide under "Study activity") ---------- */
+var AQK='progo_actq',lastAns=0,flushing=false;
+function aq(){try{return JSON.parse(localStorage.getItem(AQK)||'[]')}catch(e){return[]}}
+function logAnswer(app,id,ok){var t=Date.now(),gap=lastAns?Math.round((t-lastAns)/1000):0;lastAns=t;if(gap>600)gap=0;
+ var mode='exam';try{if(typeof cur!=='undefined'&&cur===id)mode='study'}catch(e){}
+ var v=Number(ok);if(!isFinite(v))v=ok?1:0;v=Math.max(0,Math.min(1,v));
+ var q=aq();q.push({app:app,sid:(window.PROGO_POS2SID||{})[id]||null,did:(g('progo_did')||'').slice(0,40)||null,username:signedIn()?g(K.user):null,mode:mode,ok:v,secs:gap});
+ if(q.length>500)q=q.slice(-500);s(AQK,JSON.stringify(q));if(q.length>=25)flushAct()}
+async function flushAct(keep){var q=aq();if(!q.length||flushing||navigator.onLine===false)return;flushing=true;var batch=q.slice(0,200);
+ try{var body=JSON.stringify(batch);var r=await fetch(URL+'/rest/v1/progo_activity',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:body,keepalive:!!keep&&body.length<60000});
+  if(r.ok){var now=aq();s(AQK,JSON.stringify(now.slice(batch.length)))}}catch(e){}finally{flushing=false}}
+function hookActivity(){var app=window.PROGO_APP;if(!app||typeof window.wsAdd!=='function'||window.wsAdd.__pg)return;var orig=window.wsAdd;
+ var w=function(id,ok){var r=orig.apply(this,arguments);try{logAnswer(app,id,ok)}catch(e){}return r};w.__pg=1;window.wsAdd=w}
+
 function start(){
- logVisit();noteUse();fetchOv();homeButton();
+ logVisit();noteUse();fetchOv();hookActivity();flushAct();setInterval(flushAct,20000);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flushAct(true)});homeButton();
  var b=document.getElementById('progo-sync');if(b)panels.push(b);
  build();refreshPanels();
  var a=g(K.acct);
