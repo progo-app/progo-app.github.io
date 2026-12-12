@@ -42,8 +42,8 @@ const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&
 let SR=J('sr',{}), TOP=J('topics',Object.keys(D.topics)), view=LS.get('view','guide');
 const save=()=>{LS.set('sr',JSON.stringify(SR));LS.set('topics',JSON.stringify(TOP))};
 // theme
-const TH=['auto','dark','light'];function applyTheme(){const t=LS.get('theme','auto');const dark=t=='dark'||(t=='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark);$('#theme').textContent=t=='auto'?'Theme: Auto':t=='dark'?'☾ Dark':'☀ Light'}
-$('#theme').onclick=()=>{LS.set('theme',TH[(TH.indexOf(LS.get('theme','auto'))+1)%3]);applyTheme()};applyTheme();
+const TH=['auto','dark','light'];function applyTheme(){const t=(()=>{try{return localStorage.getItem('progo_theme')||'light'}catch(e){return 'light'}})();const dark=t=='dark'||(t=='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark);$('#theme').textContent=t=='auto'?'Theme: Auto':t=='dark'?'☾ Dark':'☀ Light'}
+$('#theme').onclick=()=>{(v=>{try{localStorage.setItem('progo_theme',v)}catch(e){}})(TH[(TH.indexOf((()=>{try{return localStorage.getItem('progo_theme')||'light'}catch(e){return 'light'}})())+1)%3]);applyTheme()};applyTheme();
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.v));
 function go(v){view=v;LS.set('view',v);document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v==v));({guide,study,exam,browse})[v]()}
 // helpers
