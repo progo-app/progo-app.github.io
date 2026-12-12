@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PROGO permanent question IDs: hub publishing helper.
 
-  python3 -I tools/progo_ids.py add <folder>               wire ids.js and the even-coverage Study shuffle into <folder>/index.html (safe to run again)
+  python3 -I tools/progo_ids.py add <folder>               wire ids.js, admin corrections and the even-coverage Study shuffle into <folder>/index.html (safe to run again)
   python3 -I tools/progo_ids.py check <old.html> <new.html> before replacing a live page: which questions lose progress
 
 Run from the repo root. Needs node (uses ids.js itself, so IDs match the browser exactly).
@@ -45,21 +45,26 @@ def patch(f):
 
 def add(folder):
     f = os.path.join(folder, 'index.html')
+    print(folder + ': study shuffle ' + patch(f))
     s = open(f, encoding='utf-8').read()
-    print(folder + ': study shuffle ' + patch(os.path.join(folder, 'index.html')))
-    s = open(f, encoding='utf-8').read()
-    if 'progoRemap' in s:
-        print(folder + ': already wired'); return
-    d, i, end = load_d(s)
-    if s[end] not in ';,': sys.exit('Unexpected text after const D.')
-    s = s[:end] + ',__pgr=(window.progoRemap&&progoRemap(D,' + json.dumps(prefix(s)) + '),0)' + s[end:]
-    tags = '<script src="../ids.js"></script>'
-    if os.path.exists(os.path.join(folder, 'ids-legacy.js')):
-        tags += '<script src="ids-legacy.js"></script>'
-    k = s.index('<script>const D=') if '<script>const D=' in s else s.rindex('<script>', 0, i)
-    s = s[:k] + tags + s[k:]
+    if 'progoRemap' not in s:
+        d, i, end = load_d(s)
+        if s[end] not in ';,': sys.exit('Unexpected text after const D.')
+        s = s[:end] + ',__pgr=(window.progoRemap&&progoRemap(D,' + json.dumps(prefix(s)) + '),0)' + s[end:]
+        tags = '<script src="../ids.js"></script>'
+        if os.path.exists(os.path.join(folder, 'ids-legacy.js')):
+            tags += '<script src="ids-legacy.js"></script>'
+        k = s.index('<script>const D=') if '<script>const D=' in s else s.rindex('<script>', 0, i)
+        s = s[:k] + tags + s[k:]
+        print(folder + ': permanent IDs wired (' + str(sum(len(v) for v in d.values())) + ' questions)')
+    else:
+        print(folder + ': permanent IDs already wired')
+    if 'progoOverApply(' not in s and 'const ORIG=' in s:
+        st = 'ST' if 'const ORIG=ST.map' in s else 'null'
+        p = re.search(r'progoRemap\(D,("[a-z0-9]+:")\)', s).group(1)
+        s = s.replace('const ORIG=', 'window.progoOverApply&&progoOverApply(D,' + st + ',' + p + ');\n' + 'const ORIG=', 1)
+        print(folder + ': admin corrections hook added')
     open(f, 'w', encoding='utf-8').write(s)
-    print(folder + ': wired (' + str(sum(len(v) for v in d.values())) + ' questions)')
 
 def check(old, new):
     def parse(lay):

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://xfiqxgmlespbsjtixlwp.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>PROGO admin</title><link rel="icon" href="../icon-180.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f5f8;color:#1f2a37}
+header{background:#295f99;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}header b{font-size:19px;letter-spacing:.5px}header a{color:#dbe7f5;font-size:13px;margin-left:auto}
+nav{display:flex;gap:4px;padding:8px 10px 0;background:#e4ebf3;overflow-x:auto}nav button{border:0;background:transparent;padding:10px 14px;font:inherit;font-weight:600;color:#4b5d72;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap}nav button.on{background:#f3f5f8;color:#295f99}
+.w{max-width:900px;margin:0 auto;padding:14px}.card{background:#fff;border:1px solid #d8dee6;border-radius:10px;padding:12px 14px;margin:0 0 10px}
+.muted{color:#6b7787;font-size:13px}.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:9px;background:#e8eef5;color:#295f99;margin-right:6px}.pill.open{background:#fff1d6;color:#8a5a00}.pill.fixed{background:#dff0d8;color:#2e6b2e}.pill.rejected{background:#eee;color:#666}.pill.ed{background:#295f99;color:#fff}.pill.del{background:#c62828;color:#fff}
+button.b{border:1px solid #c5d0dc;background:#fff;border-radius:7px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;margin:6px 6px 0 0}button.b.p{background:#295f99;border-color:#295f99;color:#fff}button.b.r{color:#c62828;border-color:#e2b4b4}
+input[type=text],input[type=search],select,textarea{width:100%;padding:8px 9px;border:1px solid #c5d0dc;border-radius:7px;font:16px/1.4 inherit;font-family:inherit;background:#fff;color:#1f2a37}textarea{min-height:70px;resize:vertical}
+label.l{display:block;font-size:12px;color:#6b7787;margin:10px 0 4px;font-weight:600}
+.opt{display:flex;gap:8px;align-items:center;margin:6px 0}.opt input[type=text]{flex:1}.opt .k{width:22px;font-weight:700;color:#295f99}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+.q{cursor:pointer}.q:hover{border-color:#295f99}.q .t{font-weight:600}
+.msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1f2a37;color:#fff;padding:9px 14px;border-radius:8px;font-size:14px;z-index:9;display:none}
+.stmt{border-top:1px solid #eef1f5;padding-top:8px;margin-top:8px}
+.bar{height:8px;background:#295f99;border-radius:4px}
+.ok{color:#2e7d32}.bad{color:#c62828}
+</style></head><body>
+<header><b>PROGO admin</b><span id=who class=muted style="color:#dbe7f5"></span><a href="../">← Back to PROGO</a></header>
+<nav id=tabs><button data-t=reports class=on>Reports</button><button data-t=questions>Questions</button><button data-t=inbox>Messages</button><button data-t=stats>Stats</button></nav>
+<div class=w id=main><div class=card>Loading…</div></div>
+<div class=msg id=msg></div>
+<script src="../ids.js"></script>
+<script>
+var URL='https://xfiqxgmlespbsjtixlwp.supabase.co',KEY='sb_publishable_UF8zB136KK_fF0F66xqjWQ_dKUuGtof';
+var U=localStorage.getItem('progo_sync_user')||'',P=localStorage.getItem('progo_sync_pin')||'';
+var $=function(s){return document.querySelector(s)},main=$('#main');
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(t){var m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){m.style.display='none'},2600)}
+async function rpc(fn,o){try{var r=await fetch(URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({u:U,p:P},o||{}))});if(!r.ok)return{ok:false,msg:'Server error ('+r.status+')'};return await r.json()}catch(e){return{ok:false,msg:'No connection.'}}}
+function fmtD(t){var d=new Date(t);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
+
+/* ---------- reading a subject page's bank ---------- */
+function scanJSON(s,i){var open=s[i],close=open==='['?']':'}',d=0,inS=false,q='';for(var j=i;j<s.length;j++){var c=s[j];if(inS){if(c==='\\'){j++;continue}if(c===q)inS=false;continue}if(c==='"'){inS=true;q=c;continue}if(c===open)d++;else if(c===close){d--;if(!d)return JSON.parse(s.slice(i,j+1))}}throw new Error('parse')}
+var SUBJ=null,BANK={};
+async function subjects(){if(SUBJ)return SUBJ;var h=await (await fetch('../index.html',{cache:'no-store'})).text();var doc=new DOMParser().parseFromString(h,'text/html');
+ SUBJ=[...doc.querySelectorAll('a.c[href]')].map(function(a){var yr=a.closest('details.sub');yr=yr&&yr.parentElement.closest('details');return{f:a.getAttribute('href').replace(/\/$/,'').split('/').pop(),title:(a.querySelector('b')||a).textContent.trim(),year:yr?yr.querySelector('summary').firstChild.textContent.trim():''}});return SUBJ}
+async function bank(f){if(BANK[f])return BANK[f];var h=await (await fetch('../'+f+'/index.html',{cache:'no-store'})).text();
+ var i=h.indexOf('const D=')+8,D=scanJSON(h,i),ST=null,T={};var k=h.indexOf(',ST=[',i);if(k>0&&k<i+3e6)ST=scanJSON(h,k+4);var t=h.indexOf(',T={',i);if(t>0)try{T=scanJSON(h,t+3)}catch(e){}
+ var app=(h.match(/progoRemap\(D,"([a-z0-9]+):"\)/)||[])[1];if(!app)throw new Error('This page has no permanent IDs yet.');
+ var sids=progoSids(D),rows=await (await fetch(URL+'/rest/v1/progo_overrides?app=eq.'+app+'&select=key,data',{headers:{apikey:KEY},cache:'no-store'})).json(),ov={};rows.forEach(function(r){ov[r.key]=r.data});
+ var Q=[];Object.keys(D).forEach(function(l){D[l].forEach(function(q,i){Q.push({l:l,i:i,sid:sids[l][i],q:q})})});
+ return BANK[f]={f:f,app:app,D:D,ST:ST,T:T,Q:Q,ov:ov}}
+function isStmt(B){return !!B.ST}
+function eff(B,x){var r=B.ov[x.sid]||{},q=x.q;if(isStmt(B))return{q:r.q!=null?r.q:q[0],del:!!r.del};
+ return{q:r.q!=null?r.q:q[0],o:r.o||q[1],a:r.hasOwnProperty('a')?r.a:q[2],e:r.e!=null?r.e:(q[3]||''),del:!!r.del}}
+function stEff(B,k){var s=B.ST[k],r=B.ov[progoStmtKey(s[0])]||{};return{t:r.t!=null?r.t:s[0],v:r.v!=null?(r.v?1:0):s[1],e:r.e!=null?r.e:(s[2]||''),edited:!!B.ov[progoStmtKey(s[0])]}}
+function edited(B,x){if(B.ov[x.sid])return true;if(isStmt(B))return x.q[1].some(function(k){return !!B.ov[progoStmtKey(B.ST[k][0])]});return false}
+function qText(B,x){var e=eff(B,x);if(isStmt(B))return e.q+' '+x.q[1].map(function(k){return stEff(B,k).t}).join(' ');return e.q+' '+e.o.join(' ')}
+
+/* ---------- tabs ---------- */
+var TAB='reports';
+document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){go(b.dataset.t)}});
+function go(t,arg){TAB=t;document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});({reports:showReports,questions:showQuestions,inbox:showInbox,stats:showStats})[t](arg)}
+
+/* ---------- reports ---------- */
+var REP=null,RF='open';
+async function showReports(){main.innerHTML='<div class=card>Loading reports…</div>';var r=await rpc('progo_admin_reports');if(!r.ok)return main.innerHTML='<div class=card bad>'+esc(r.msg)+'</div>';REP=r.items;drawReports()}
+function drawReports(){var n={open:0,fixed:0,rejected:0};REP.forEach(function(x){n[x.status]=(n[x.status]||0)+1});
+ var list=REP.filter(function(x){return RF==='all'||x.status===RF});
+ main.innerHTML='<div class=row style="margin-bottom:10px">'+['open','fixed','rejected','all'].map(function(k){return '<button class="b'+(RF===k?' p':'')+'" data-f='+k+'>'+k[0].toUpperCase()+k.slice(1)+(k!=='all'?' ('+(n[k]||0)+')':'')+'</button>'}).join('')+'</div>'+
+ (list.length?list.map(function(x){return '<div class=card data-id='+x.id+'><span class="pill '+esc(x.status)+'">'+esc(x.status)+'</span><span class=muted>'+fmtD(x.created_at)+' · '+esc(x.app)+' · '+esc(x.kind)+'</span>'+
+  '<div style="margin-top:6px"><b>'+esc(x.question)+'</b></div><div class=muted style="margin-top:4px">'+esc(x.detail||'')+'</div>'+(x.note?'<div class=muted>Note: '+esc(x.note)+'</div>':'')+
+  '<button class="b p" data-a=find>Open in editor</button>'+(x.status!=='fixed'?'<button class=b data-a=fixed>✔ Fixed</button>':'')+(x.status!=='rejected'?'<button class="b r" data-a=rejected>✘ Reject</button>':'')+(x.status!=='open'?'<button class=b data-a=open>Reopen</button>':'')+'</div>'}).join(''):'<div class="card muted">Nothing here. 🎉</div>');
+ main.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){RF=b.dataset.f;drawReports()}});
+ main.querySelectorAll('[data-a]').forEach(function(b){b.onclick=async function(){var id=+b.closest('[data-id]').dataset.id,x=REP.find(function(r){return r.id===id});
+  if(b.dataset.a==='find')return findReport(x);
+  var r=await rpc('progo_admin_report_set',{rid:id,st:b.dataset.a});if(!r.ok)return toast(r.msg);x.status=b.dataset.a;toast('Marked '+b.dataset.a);drawReports()}})}
+function norm(t){return String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function toks(t){return String(t||'').toLowerCase().replace(/credit\s*test/g,'ct').replace(/([a-z])(\d)/g,'$1 $2').replace(/(\d)([a-z])/g,'$1 $2').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean)}
+async function findReport(x){var S=await subjects(),a=toks(x.app),stem=String(x.question||'').split(' | ')[0].slice(0,80);
+ var ranked=S.map(function(s){var t=toks(s.title+' '+s.f),sc=0;a.forEach(function(w){if(t.indexOf(w)>=0)sc+=/\d/.test(w)?3:w.length});return{s:s,sc:sc}}).sort(function(p,q){return q.sc-p.sc});
+ main.innerHTML='<div class=card>Looking for the question…</div>';
+ var words=norm(stem).split(' ').filter(Boolean);
+ for(var i=0;i<ranked.length;i++){var B;try{B=await bank(ranked[i].s.f)}catch(e){continue}
+  if(B.Q.some(function(q){var t=norm(qText(B,q));return words.every(function(w){return t.indexOf(w)>=0})}))return go('questions',{f:ranked[i].s.f,search:stem})}
+ go('questions',{f:ranked[0]&&ranked[0].s.f,search:stem})}
+
+/* ---------- questions ---------- */
+var QS={f:null,search:''};
+async function showQuestions(arg){if(arg){if(arg.f)QS.f=arg.f;if(arg.search!=null)QS.search=arg.search}
+ var S=await subjects();if(!QS.f)QS.f=S[0]&&S[0].f;
+ main.innerHTML='<div class=card><div class=row><select id=qf>'+S.map(function(s){return '<option value="'+esc(s.f)+'"'+(s.f===QS.f?' selected':'')+'>'+esc(s.year+' · '+s.title)+'</option>'}).join('')+'</select></div>'+
+  '<input type=search id=qs placeholder="Search questions and options…" value="'+esc(QS.search)+'" style="margin-top:8px"><div class=muted id=qn style="margin-top:6px"></div></div><div id=ql></div>';
+ $('#qf').onchange=function(){QS.f=this.value;QS.search='';showQuestions()};
+ var tm;$('#qs').oninput=function(){clearTimeout(tm);var v=this.value;tm=setTimeout(function(){QS.search=v;drawList()},200)};
+ try{await bank(QS.f)}catch(e){$('#ql').innerHTML='<div class="card bad">'+esc(e.message)+'</div>';return}drawList()}
+function drawList(){var B=BANK[QS.f],s=norm(QS.search),words=s?s.split(' '):[];
+ var hits=B.Q.filter(function(x){if(!words.length)return true;var t=norm(qText(B,x));return words.every(function(w){return t.indexOf(w)>=0})});
+ var nEd=B.Q.filter(function(x){return edited(B,x)}).length;
+ $('#qn').textContent=hits.length+' of '+B.Q.length+' questions'+(nEd?' · '+nEd+' corrected for everyone':'');
+ $('#ql').innerHTML=hits.slice(0,60).map(function(x){var e=eff(B,x);return '<div class="card q" data-sid="'+esc(x.sid)+'">'+(e.del?'<span class="pill del">removed</span>':edited(B,x)?'<span class="pill ed">corrected</span>':'')+'<span class=muted>'+esc(x.l)+(B.T[x.l]?' · '+esc(B.T[x.l]):'')+'</span><div class=t>'+esc(e.q)+'</div></div>'}).join('')+(hits.length>60?'<div class="card muted">Showing the first 60. Type more to narrow it down.</div>':'');
+ $('#ql').querySelectorAll('.q').forEach(function(c){c.onclick=function(){edit(c.dataset.sid)}})}
+
+function edit(sid){var B=BANK[QS.f],x=B.Q.find(function(y){return y.sid===sid}),e=eff(B,x),stmt=isStmt(B);
+ var h='<div class=card><span class=muted>'+esc(x.l)+(B.T[x.l]?' · '+esc(B.T[x.l]):'')+' · question '+(x.i+1)+'</span><label class=l>Question</label><textarea id=eq>'+esc(e.q)+'</textarea>';
+ if(stmt){h+='<label class=l>Statements (fixes here apply everywhere this statement is used)</label>'+x.q[1].map(function(k){var s=stEff(B,k);return '<div class=stmt data-k='+k+'><div class=opt><select class=sv style="width:96px;flex:none"><option value=1'+(s.v?' selected':'')+'>True</option><option value=0'+(!s.v?' selected':'')+'>False</option></select><input type=text class=st value="'+esc(s.t)+'"></div><textarea class=se placeholder="Explanation" style="min-height:44px">'+esc(s.e)+'</textarea></div>'}).join('')}
+ else{var multi=Array.isArray(x.q[2]),A=multi?e.a:[e.a];
+  h+='<label class=l>Options: tick the correct '+(multi?'answer(s). No tick means "none is correct"':'answer')+'</label>'+e.o.map(function(o,i){return '<div class=opt><input type='+(multi?'checkbox':'radio')+' name=ea value='+i+(A.indexOf(i)>=0?' checked':'')+'><span class=k>'+'ABCDEFG'[i]+'</span><input type=text class=eo value="'+esc(o)+'"></div>'}).join('')+
+  '<label class=l>Explanation</label><textarea id=ee>'+esc(e.e)+'</textarea>'}
+ h+='<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type=checkbox id=edel'+(e.del?' checked':'')+'> Remove this question for everyone</label>'+
+  '<div><button class="b p" id=esave>Save for everyone</button>'+(edited(B,x)?'<button class="b r" id=erev>Undo all corrections</button>':'')+'<button class=b id=eback>Back</button></div>'+
+  '<div class=muted style="margin-top:8px">Students get the change the next time they open the subject. Their progress is kept.</div></div>';
+ main.querySelector('#ql').innerHTML=h;main.querySelector('#ql').scrollIntoView();
+ $('#eback').onclick=drawList;
+ if($('#erev'))$('#erev').onclick=async function(){var ks=[x.sid];if(stmt)x.q[1].forEach(function(k){ks.push(progoStmtKey(B.ST[k][0]))});
+  for(var i=0;i<ks.length;i++){if(!B.ov[ks[i]])continue;var r=await rpc('progo_admin_set',{app:B.app,key:ks[i],data:null});if(!r.ok)return toast(r.msg);delete B.ov[ks[i]]}toast('Back to the original');edit(sid)};
+ $('#esave').onclick=async function(){var writes=[];
+  var qd={};if($('#eq').value.trim()!==x.q[0])qd.q=$('#eq').value.trim();if($('#edel').checked)qd.del=true;
+  if(!stmt){var o=[...document.querySelectorAll('.eo')].map(function(i){return i.value.trim()});if(o.some(function(v,i){return v!==x.q[1][i]}))qd.o=o;
+   var ch=[...document.querySelectorAll('input[name=ea]:checked')].map(function(i){return +i.value});
+   if(Array.isArray(x.q[2])){if(JSON.stringify(ch.slice().sort())!==JSON.stringify(x.q[2].slice().sort()))qd.a=ch}else{if(!ch.length)return toast('Tick the correct answer.');if(ch[0]!==x.q[2])qd.a=ch[0]}
+   var ev=$('#ee').value.trim();if(ev!==(x.q[3]||''))qd.e=ev}
+  writes.push([x.sid,Object.keys(qd).length?qd:null]);
+  if(stmt)document.querySelectorAll('.stmt').forEach(function(d){var k=+d.dataset.k,s=B.ST[k],sd={},t=d.querySelector('.st').value.trim(),v=+d.querySelector('.sv').value,ex=d.querySelector('.se').value.trim();
+   if(t!==s[0])sd.t=t;if(v!==(s[1]?1:0))sd.v=v;if(ex!==(s[2]||''))sd.e=ex;writes.push([progoStmtKey(s[0]),Object.keys(sd).length?sd:null])});
+  for(var i=0;i<writes.length;i++){var w=writes[i];if(!w[1]&&!B.ov[w[0]])continue;if(w[1]&&JSON.stringify(w[1])===JSON.stringify(B.ov[w[0]]))continue;
+   var r=await rpc('progo_admin_set',{app:B.app,key:w[0],data:w[1]});if(!r.ok)return toast(r.msg);if(w[1])B.ov[w[0]]=w[1];else delete B.ov[w[0]]}
+  toast('Saved for everyone');edit(sid)}}
+
+/* ---------- messages ---------- */
+async function showInbox(){main.innerHTML='<div class=card>Loading…</div>';var r=await rpc('progo_admin_inbox');if(!r.ok)return main.innerHTML='<div class="card bad">'+esc(r.msg)+'</div>';
+ main.innerHTML='<h3>Past papers ('+r.papers.length+')</h3>'+(r.papers.length?r.papers.map(function(p){return '<div class=card><span class=muted>'+fmtD(p.created_at)+(p.username?' · '+esc(p.username):'')+'</span><div><b>'+esc(p.subject)+'</b>'+(p.test?' – '+esc(p.test):'')+' · '+(p.files||[]).length+' file(s)</div>'+(p.note?'<div class=muted>'+esc(p.note)+'</div>':'')+'<div class=muted>Folder: '+esc(String((p.files||[])[0]||'').split('/')[0])+'</div></div>'}).join('')+
+  '<a class=b href="https://supabase.com/dashboard/project/xfiqxgmlespbsjtixlwp/storage/buckets/progo-papers" target=_blank rel=noopener style="display:inline-block;text-decoration:none;color:#295f99;border:1px solid #c5d0dc;border-radius:7px;padding:7px 12px">Open the files in Supabase ↗</a>':'<div class="card muted">No uploads yet.</div>')+
+  '<h3 style="margin-top:20px">Feedback ('+r.feedback.length+')</h3>'+(r.feedback.length?r.feedback.map(function(f){return '<div class=card><span class=pill>'+esc(f.kind||'Other')+'</span><span class=muted>'+fmtD(f.created_at)+(f.username?' · '+esc(f.username):'')+(f.contact?' · '+esc(f.contact):'')+'</span><div style="margin-top:6px;white-space:pre-wrap">'+esc(f.message)+'</div></div>'}).join(''):'<div class="card muted">No feedback yet.</div>')}
+
+/* ---------- stats ---------- */
+async function showStats(){main.innerHTML='<div class=card>Loading…</div>';var r=await rpc('progo_admin_stats');if(!r.ok)return main.innerHTML='<div class="card bad">'+esc(r.msg)+'</div>';
+ var mx=Math.max.apply(null,(r.days||[]).map(function(d){return d.dv}).concat([1]));
+ main.innerHTML='<div class=row>'+[['Today',r.today_devices+' devices',r.today_visits+' visits'],['Yesterday',r.yesterday_devices+' devices',r.yesterday_visits+' visits'],['Last 7 days',r.devices_7d+' devices',''],['Accounts',r.accounts,'+'+r.accounts_today+' today'],['Open reports',r.open_reports,'']].map(function(c){return '<div class=card><div class=muted>'+c[0]+'</div><div style="font-size:22px;font-weight:700">'+c[1]+'</div><div class=muted>'+c[2]+'</div></div>'}).join('')+'</div>'+
+  '<div class=card><b>Devices per day</b>'+(r.days||[]).map(function(d){return '<div class=row style="align-items:center;margin-top:6px"><span class=muted style="flex:0 0 70px;min-width:0">'+esc(String(d.d).slice(5))+'</span><div style="flex:1"><div class=bar style="width:'+Math.round(100*d.dv/mx)+'%"></div></div><span style="flex:0 0 90px;min-width:0;text-align:right" class=muted>'+d.dv+' · '+d.v+' visits</span></div>'}).join('')+'</div>'+
+  '<div class=card><b>Subjects, last 7 days</b>'+(r.pages||[]).map(function(p){return '<div class=row style="margin-top:4px"><span>'+esc(p.app)+'</span><span class=muted style="text-align:right">'+p.dv+' devices · '+p.v+' visits</span></div>'}).join('')+'</div>'}
+
+/* ---------- start ---------- */
+(async function(){
+ if(!U||!P){main.innerHTML='<div class=card>Sign in on <a href="../">PROGO</a> as an admin first, then come back here.</div>';return}
+ var r=await rpc('progo_admin_check');if(!r.ok){main.innerHTML='<div class=card>Admin only. You\'re signed in as <b>'+esc(U)+'</b>.</div>';return}
+ $('#who').textContent='Signed in as '+U;
+ var q=new URLSearchParams(location.search);if(q.get('f'))go('questions',{f:q.get('f'),search:q.get('q')||''});else go('reports');
+})();
+</script></body></html>

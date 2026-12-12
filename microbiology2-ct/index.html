@@ -129,6 +129,7 @@ function tchSet(el){const ls=Object.keys(D).filter(l=>TEACH[l]==el.dataset.t),ex
  if(ex){exTopics=c;LS.set('ex_topics',JSON.stringify(c));$('#examView .tchs').outerHTML=tchTiles(c);tchInd();exInfo()}
  else{srsTopics=c;LS.set('srs_topics',JSON.stringify(c));next();const d=$('#stp details');if(d)d.open=true}}
 /* ===== your own corrections: change answer, edit text, delete question ===== */
+window.progoOverApply&&progoOverApply(D,null,"microbiology2single:");
 const ORIG={},ORIGT={};for(const l of Object.keys(D))D[l].forEach((q,i)=>{ORIG[l+'_'+i]=q[2];ORIGT[l+'_'+i]=[q[0],q[1].slice()]});
 let FIX=J('progo_fix',{}),EDIT=J('progo_edit',{}),DEL=J('progo_del',{});
 function fixApply(){for(const id in ORIG){const[l,i]=id.split('_'),q=D[l][i];q[2]=(id in FIX)?FIX[id]:ORIG[id];

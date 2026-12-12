@@ -17,7 +17,25 @@ function remapValue(v,map){
  if(v&&typeof v==='object'){var o={};Object.keys(v).forEach(function(k){var nk=k;if(IDRE.test(k)){nk=map.hasOwnProperty(k)?map[k]:null;if(nk===null)return}o[nk]=remapValue(v[k],map)});return o}
  return v}
 window.progoLayout=layout;
+/* admin corrections for everyone (cached copy; sync.js refreshes it) */
+var SIDS=typeof WeakMap!=='undefined'?new WeakMap():null;
+function ovGet(P){try{var c=JSON.parse(localStorage.getItem('progo_ov:'+P.replace(/:$/,''))||'null');return c&&c.rows?c.rows:{}}catch(e){return{}}}
+function markSids(D){var seen={};Object.keys(D).forEach(function(l){(D[l]||[]).forEach(function(q){var s=sid(q),n=seen[s]=(seen[s]||0)+1;if(SIDS)SIDS.set(q,n>1?s+'~'+n:s)})})}
+window.progoSids=function(D){var seen={},out={};Object.keys(D).forEach(function(l){out[l]=(D[l]||[]).map(function(q){var s=sid(q),n=seen[s]=(seen[s]||0)+1;return n>1?s+'~'+n:s})});return out};
+window.progoStmtKey=function(t){return 's:'+h32(norm(t))};
+function ovDeletes(D,P){var ov=ovGet(P),any=false;markSids(D);if(!SIDS)return;Object.keys(D).forEach(function(l){var before=D[l].length;D[l]=D[l].filter(function(q){var r=ov[SIDS.get(q)];return !(r&&r.del)});if(D[l].length!==before)any=true})}
+/* called just before the page builds ORIG: texts, options, answers, explanations, statement fixes */
+window.progoOverApply=function(D,ST,P){try{var ov=ovGet(P);if(!Object.keys(ov).length)return;
+ Object.keys(D).forEach(function(l){D[l].forEach(function(q){var r=SIDS&&ov[SIDS.get(q)];if(!r)return;
+  if(typeof r.q==='string')q[0]=r.q;
+  if(Array.isArray(r.o)&&Array.isArray(q[1])&&r.o.length===q[1].length&&typeof q[1][0]==='string')q[1]=r.o.slice();
+  if(r.hasOwnProperty('a')&&typeof q[1][0]==='string')q[2]=Array.isArray(r.a)?r.a.slice():r.a;
+  if(typeof r.e==='string')q[3]=r.e})});
+ if(ST)ST.forEach(function(st){var r=ov[window.progoStmtKey(st[0])];if(!r)return;if(typeof r.t==='string')st[0]=r.t;if(typeof r.v==='boolean'||typeof r.v==='number')st[1]=r.v?1:0;if(typeof r.e==='string')st[2]=r.e});
+}catch(e){}};
 window.progoRemap=function(D,P){
+ window.PROGO_APP=String(P).replace(/:$/,'');
+ try{ovDeletes(D,P)}catch(e){}
  try{
   var cur=layout(D),LK=P+'progo_layout',stored=localStorage.getItem(LK);
   if(stored===cur)return;

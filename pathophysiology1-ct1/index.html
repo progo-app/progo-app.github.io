@@ -106,6 +106,7 @@ const Q=id=>{const[l,i]=id.split('_');return D[l][i]};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const YN=v=>v?'Yes':'No';
 /* ===== your own corrections: flip a statement, edit text, delete question ===== */
+window.progoOverApply&&progoOverApply(D,ST,"pathophysct1:");
 const ORIG=ST.map(s=>s[1]),ORIGT=ST.map(s=>s[0]),ORIGQ={},QIDS=[];for(const l of Object.keys(D))D[l].forEach((q,i)=>{ORIGQ[l+'_'+i]=q[0];QIDS.push(l+'_'+i)});
 let FIX=J('progo_fix',{}),EDIT=J('progo_edit',{}),DEL=J('progo_del',{});
 if(!EDIT.s)EDIT={s:{},q:{}};

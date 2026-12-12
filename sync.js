@@ -168,7 +168,7 @@ function tab(t){var $=function(i){return document.getElementById(i)};
 function openPopup(t,msg){build();var m=document.getElementById('pgx-msg');m.textContent=msg||'';m.classList.toggle('pgx-hide',!msg);
  document.getElementById('pgx-su').value=g(K.user)||'';hideNudge();ov.classList.remove('pgx-hide');tab(t||'signin')}
 function closePopup(){if(ov)ov.classList.add('pgx-hide')}
-function done(r){closePopup();if(r.changed){location.reload();return}refreshPanels();status('All progress saved online.')}
+function done(r){closePopup();if(r.changed){location.reload();return}refreshPanels();status('All progress saved online.');checkAdmin()}
 
 /* gentle reminder for guests */
 function hideNudge(){var n=document.getElementById('pgx-nudge');if(n)n.remove()}
@@ -206,13 +206,14 @@ function signedInPanel(box){
   if(!r.ok)return status(wrongPin(r.msg)?'Your PIN no longer matches. Sign out and sign in again.':r.msg);
   s(K.pin,a);status('PIN changed. Use the new PIN to sign in on your other devices.');refreshPanels()};
  q('pgx-sync').onclick=async function(){status('Saving…');await push();if(lastMsg==='Saving…')status('All progress saved online.')};
- q('pgx-out').onclick=async function(){await push();s(K.acct,'');rm(K.pin);rm(K.meta);closeAccount();refreshPanels();openPopup('signin')}}
+ q('pgx-out').onclick=async function(){await push();s(K.acct,'');rm(K.pin);rm(K.meta);rm('progo_admin');closeAccount();refreshPanels();openPopup('signin')}}
 function refreshPanels(){panels.forEach(function(box){
  if(signedIn())signedInPanel(box);
  else{box.innerHTML='<h3 style="margin-top:0">Your account</h3><p>You\'re using PROGO as a guest, so your progress is saved on this device only. Sign in or create a free account to save it online and use it on any device.</p>'+
   '<div class=pgx-acts><button class=pgx-in>Sign in</button><button class=pgx-new>Create account</button></div>';
   box.querySelector('.pgx-in').onclick=function(){closeAccount();openPopup('signin')};box.querySelector('.pgx-new').onclick=function(){closeAccount();openPopup('signup')}}
  box.classList.add('pgx-panel')});
+ try{adminUI()}catch(e){}
  var ab=document.getElementById('pgx-accbtn');if(ab)ab.textContent=signedIn()?'👤 '+g(K.user):'👤 Sign in'}
 
 /* account window, opened from the top bar on subject pages */
@@ -248,12 +249,36 @@ function noteUse(){try{var f=location.pathname.split('/').filter(Boolean)[0];if(
  var u=JSON.parse(localStorage.getItem('hub:use')||'{}'),t=new Date().toISOString().slice(0,10),a=u[f]||[];
  if(a.indexOf(t)<0){a.push(t);u[f]=a.slice(-12);localStorage.setItem('hub:use',JSON.stringify(u))}}catch(e){}}
 
+/* ---------- admin corrections for everyone (subject pages) ---------- */
+async function fetchOv(){var app=window.PROGO_APP;if(!app||navigator.onLine===false)return;
+ try{var r=await fetch(URL+'/rest/v1/progo_overrides?app=eq.'+encodeURIComponent(app)+'&select=key,data',{headers:{apikey:KEY},cache:'no-store'});if(!r.ok)return;var rows=await r.json();
+  var m={};rows.map(function(x){return x.key}).sort().forEach(function(k){m[k]=rows.find(function(x){return x.key===k}).data});
+  var ck='progo_ov:'+app,old={};try{old=(JSON.parse(localStorage.getItem(ck)||'null')||{}).rows||{}}catch(e){}
+  if(JSON.stringify(m)===JSON.stringify(old))return;
+  s(ck,JSON.stringify({rows:m,at:Date.now()}));
+  var last=0;try{last=+sessionStorage.getItem('progo_ov_reload:'+app)||0}catch(e){}
+  if(Date.now()-last>20000){try{sessionStorage.setItem('progo_ov_reload:'+app,Date.now())}catch(e){}location.reload()}}catch(e){}}
+
+/* ---------- admin (only shown to admins) ---------- */
+function isAdmin(){return signedIn()&&g('progo_admin')===g(K.user)}
+async function checkAdmin(){if(!signedIn())return;var r=await rpc('progo_admin_check',{u:g(K.user),p:g(K.pin)});
+ if(r&&r.ok===true){s('progo_admin',g(K.user))}else if(r&&r.ok===false&&!r.net){rm('progo_admin')}adminUI()}
+function adminUI(){var on=isAdmin();
+ var br=document.querySelector('.top .brand');
+ if(br&&on&&!document.getElementById('pgx-adm')){var a=document.createElement('button');a.id='pgx-adm';a.textContent='✎ Admin';a.title='Edit this subject for everyone';
+  a.onclick=function(){var q='';try{if(typeof cur!=='undefined'&&cur&&typeof Q==='function')q=String(Q(cur)[0]||'').slice(0,80)}catch(e){}
+   var f=location.pathname.split('/').filter(Boolean)[0]||'';location.href=new window.URL('/admin/?f='+encodeURIComponent(f)+(q?'&q='+encodeURIComponent(q):''),location.href).href};
+  var ab=document.getElementById('pgx-accbtn');(ab||br).parentNode.insertBefore(a,(ab||br).nextSibling)}
+ var x=document.getElementById('pgx-adm');if(x&&!on)x.remove();
+ panels.forEach(function(box){var l=box.querySelector('.pgx-admlink');if(on&&!l&&signedIn()){var d=document.createElement('div');d.className='pgx-admlink';d.style.marginTop='8px';
+  d.innerHTML='<a href="'+new window.URL('/admin/',location.href).href+'" style="font-weight:600">✎ Open admin</a>';box.appendChild(d)}})}
+
 function start(){
- logVisit();noteUse();homeButton();
+ logVisit();noteUse();fetchOv();homeButton();
  var b=document.getElementById('progo-sync');if(b)panels.push(b);
  build();refreshPanels();
  var a=g(K.acct);
- if(a==='user'&&signedIn()){pull();setInterval(push,30000);
+ if(a==='user'&&signedIn()){pull();checkAdmin();setInterval(push,30000);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')push(true);else pull()})}
  else if(a==='guest'){var n=(+g(K.opens)||0)+1;s(K.opens,n);if(n===5||(n>5&&n%15===0))setTimeout(nudge,1500)}
  else openPopup('signin');

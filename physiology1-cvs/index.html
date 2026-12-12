@@ -95,6 +95,7 @@ const LS={get(k,d){try{const v=localStorage.getItem('physiology1cvs:'+k);return 
 const J=(k,d)=>{try{return JSON.parse(LS.get(k,'')||'null')||d}catch(e){return d}};
 const Q=id=>{const[l,i]=id.split('_');return D[l][i]};
 /* ===== your own corrections: change answer, edit text, delete question ===== */
+window.progoOverApply&&progoOverApply(D,null,"physiology1cvs:");
 const ORIG={},ORIGT={};for(const l of Object.keys(D))D[l].forEach((q,i)=>{ORIG[l+'_'+i]=q[2];ORIGT[l+'_'+i]=[q[0],q[1].slice()]});
 let FIX=J('progo_fix',{}),EDIT=J('progo_edit',{}),DEL=J('progo_del',{});
 function fixApply(){for(const id in ORIG){const[l,i]=id.split('_'),q=D[l][i];q[2]=(id in FIX)?FIX[id]:ORIG[id];
