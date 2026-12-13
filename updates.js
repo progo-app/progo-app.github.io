@@ -2,6 +2,7 @@
    Each entry: d = date added, f = subject folder, t = 'new' | 'updated', n = short note.
    Year and subject come from where the link sits on the hub, so entries never need them. */
 var PROGO_UPDATES=[
+ {d:'2026-12-13',f:'medical-ethics',t:'updated',n:'+332 questions: the full question database and the 2026/27 Forms test'},
  {d:'2026-12-12',f:'anatomy-ct3-pin',t:'new',n:'pin test practice: 726 cards from Dr Vecanová\'s dissection videos'},
  {d:'2026-12-12',f:'neurology1-ct',t:'new',n:'new subject: 809 questions from past credit papers'},
  {d:'2026-12-12',f:'medical-chemistry-ct3',t:'new',n:'new subject: 23 questions from the real December 2026 credit test 3'},
