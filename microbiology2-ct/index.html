@@ -64,7 +64,7 @@ html.dark label.tp.tt{background:#252a33;border-color:#3a4150}html.dark label.tp
 .sel .rad,.right.sel .rad,.wrong.sel .rad,html.dark .sel .rad{background:#1a73e8!important;border-color:#1a73e8!important;border-radius:3px}
 .sel .rad:after,.right.sel .rad:after,.wrong.sel .rad:after,html.dark .sel .rad:after{content:"\2713"!important;color:#fff!important;font-weight:bold}
 .right:not(.sel) .rad:after,.ok:not(.sel) .rad:after{content:""!important}
-</style></head><body>
+html.dark .r2627{background:#1e3350!important;color:#9ec1ff!important}</style></head><body>
 <script>
 function thmApply(){var m='light';try{m=localStorage.getItem('progo_theme')||'light'}catch(e){}
 var ext=document.documentElement.getAttribute('data-theme');
@@ -76,7 +76,7 @@ try{new MutationObserver(thmApply).observe(document.documentElement,{attributes:
 document.addEventListener('DOMContentLoaded',thmApply);
 </script><div class=top><span class=brand>PROGO</span><button id=thm onclick="thmCycle()" title="Light / dark mode" aria-label="Light or dark mode">Theme</button><span class=tabs><button id=t0 onclick="tab('guide')">Guide</button><button id=t1 onclick="tab('study')">Study</button><button id=t2 onclick="tab('exam')">Exam</button><button id=t3 onclick="tab('answers')">Answers</button></span>
 <span id=studyCtl style="display:contents"><select id=lec></select><span class=seg><button id=m1 onclick="setMode('quick')">Quick</button><button id=m2 onclick="setMode('anki')">Anki</button></span><button id=hb class=info onclick="$('#hint').classList.toggle('show')" title="How this mode works">?</button><button id=rs onclick="resetAll()">Reset</button><span id=stats class=score></span></span>
-<span id=ansCtl style="display:none"><input id=asrch class=srch type=search placeholder="Search questions, answers, explanations…" oninput="ansSoon()"><select id=alec onchange="ansRender()"></select><span id=acount class=score></span></span>
+<span id=ansCtl style="display:none"><input id=asrch class=srch type=search placeholder="Search questions, answers, explanations…" oninput="ansSoon()"><select id=aset onchange="LS.set('ans_set',this.value);ansRender()" aria-label="Which questions"><option value=ALL>All questions</option><option value=R>2026/27 credit test only</option><option value=NOTR>Not in 2026/27 test</option></select><select id=alec onchange="ansRender()"></select><span id=acount class=score></span></span>
 <span id=examCtl style="display:none"><span id=clock class=score></span></span></div>
 <div id=guideView class="wrap guide" style="display:none">
 <div class=panel><h3>Welcome to PROGO</h3><p class=sub style="font-size:14px">A practice tool for <b>Microbiology 2 – credit test</b>. It holds <b>1164 multiple-choice questions</b> from past papers, weekly tests (Hrabovský, Sabol, Čurová) and the 2024 and 2025 credit tests, sorted by lecture, lecturer or author, each with <b>exactly one correct option</b> (usually 4 options, a few have 3), in the style of the real ExamSys (Rogo) screen. Everything runs inside this one file, with no internet or login needed.</p>
@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded',thmApply);
 <p class=sub>Tap the <b>?</b> next to the mode buttons for a reminder. Keys: 1–4 pick an answer, Enter goes on.</p></div>
 <div class=panel><h3>Exam</h3><p>Pick how many questions you want and which topics, then sit it like the real thing: one question at a time, circles to tick, no feedback until you press <b>Finish</b>. Tick <i>Instant feedback</i> if you would rather practise than be tested.</p><p>Under the setup, <b>Weak spots</b> shows your score in each topic over your last 30 answers there (Study and Exam together), weakest first. <b>Drill</b> starts a 10-question exam on one topic, and <b>Practise my most-missed questions</b> starts one from the questions you have got wrong most often. After an exam, the results also show your score by topic.</p>
 <ul><li>Your score is shown against the <b>60%</b> pass mark, with every question reviewed afterwards.</li><li>Questions you get <b>right first time are retired</b> and will not come back. Questions you get <b>wrong go back in the pile</b> and need <b>2 right in a row</b> to retire.</li><li><b>Retry the wrong</b> on the results page starts a new exam from just your mistakes.</li><li>You can leave an exam half-way (even close the page) and carry on later. <b>Quit exam</b> throws it away without counting anything.</li></ul></div>
-<div class=panel><h3>Answers</h3><p>Every question with the correct option in <span style="background:#dff0d8;padding:1px 6px;border-radius:3px;font-weight:bold;color:#3c763d">green</span> and a one-line explanation. Use the search bar to find a topic fast, for example a key word. You can type several words, and the lecture menu narrows the list.</p></div>
+<div class=panel><h3>Answers</h3><p>Every question with the correct option in <span style="background:#dff0d8;padding:1px 6px;border-radius:3px;font-weight:bold;color:#3c763d">green</span> and a one-line explanation. Use the search bar to find a topic fast, for example a key word. You can type several words, the first menu lets you see only the 2026/27 credit test questions (or only the others), and the lecture menu narrows the list.</p></div>
 <div class=panel><h3>Lectures</h3><table style="width:100%;border-collapse:collapse"><tbody id=lectab></tbody></table></div>
 <div class=panel><h3>Move your progress to another device</h3><p>Your progress is stored in this browser, so it does not follow you automatically. To carry it to another phone, computer or browser: press <b>Download file</b> (or <b>Copy code</b>) here, send the file or code to yourself, then open PROGO on the other device and use <b>Import</b> there. It covers both Study and Exam progress.</p>
 <div class=row><button onclick="pgDownload()">Download file</button><button onclick="pgCopy()">Copy code</button></div>
@@ -380,6 +380,7 @@ function pgPaste(){const v=$('#pgcode').value;if(!v.trim())return pgMsg('Paste a
 var H={};function hIndex(){for(const l of Object.keys(D))H[l]=D[l].map(q=>(q[0]+' '+q[1].join(' ')+' '+q[3]).toLowerCase())}hIndex();H.__ready=1;
 let showDel=false;
 const alec=$('#alec');alec.innerHTML='<option value=ALL>All lectures</option>'+Object.keys(D).map(l=>`<option value=${l}>${l} – ${T[l]}</option>`).join('');
+const aset=$('#aset');{const v=LS.get('ans_set','ALL');aset.value=['ALL','R','NOTR'].includes(v)?v:'ALL'}
 let aT=null;
 function ansSoon(){clearTimeout(aT);aT=setTimeout(ansRender,120)}
 function ansRender(){const terms=$('#asrch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -387,9 +388,9 @@ function ansRender(){const terms=$('#asrch').value.trim().toLowerCase().split(/\
  const hl=t=>re?t.split(re).map((p,i)=>i%2?`<mark>${esc(p)}</mark>`:esc(p)).join(''):esc(t);
  let out='',tot=0;
  for(const l of Object.keys(D)){if(alec.value!='ALL'&&alec.value!=l)continue;let rows='',n=0;
-  D[l].forEach((q,i)=>{const id=l+'_'+i;if(isDel(id)!=showDel)return;if(terms.length&&!terms.every(t=>H[l][i].includes(t)))return;n++;
+  D[l].forEach((q,i)=>{const id=l+'_'+i;if(isDel(id)!=showDel)return;if(!showDel&&aset.value!='ALL'){const r=(AUM[id]||'').includes('R');if((aset.value=='R')!=r)return}if(terms.length&&!terms.every(t=>H[l][i].includes(t)))return;n++;
    if(showDel){rows+=`<div class="panel deleted"><div class=qh><span class=num>${i+1}.</span><span>${hl(q[0])}</span></div><p class=sub style="margin:6px 0">Deleted by you: ${esc(DEL[id].why||'')}</p><button onclick="delRestore('${id}')">Restore this question</button></div>`;return}
-   rows+=`<div class=panel><div class=qh><span class=num>${i+1}.</span><span>${hl(q[0])}${fixBadge(l+'_'+i)}</span></div><div class=opts>${q[1].map((o,j)=>`<div class="opt${j==q[2]?' right sel':''}"><span class=rad></span><span>${hl(o)}</span></div>`).join('')}</div>${q[3]?`<div class=why>${hl(q[3])}</div>`:''}${fixLink(l+'_'+i)}</div>`});
+   rows+=`<div class=panel><div class=qh><span class=num>${i+1}.</span><span>${hl(q[0])}${(AUM[id]||'').includes('R')?' <span class="r2627" style="font-size:11px;background:#e8f0fe;color:#1a56b8;border-radius:3px;padding:1px 6px;white-space:nowrap">2026/27 test</span>':''}${fixBadge(l+'_'+i)}</span></div><div class=opts>${q[1].map((o,j)=>`<div class="opt${j==q[2]?' right sel':''}"><span class=rad></span><span>${hl(o)}</span></div>`).join('')}</div>${q[3]?`<div class=why>${hl(q[3])}</div>`:''}${fixLink(l+'_'+i)}</div>`});
   if(n){tot+=n;out+=`<div class=sec>${l} &nbsp; ${esc(T[l])} <span style="float:right;font-weight:normal">${n}</span></div>${rows}`}}
  const nd=Object.keys(DEL).filter(k=>k in ORIG).length;
  const bar=nd||showDel?`<div class=row style="margin:0 0 10px"><button onclick="showDel=!showDel;ansRender()">${showDel?'Back to all questions':'Show deleted questions ('+nd+')'}</button></div>`:'';
