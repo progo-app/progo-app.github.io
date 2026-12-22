@@ -1,9 +1,9 @@
 /* PROGO accounts: one username + PIN keeps progress for every subject, saved online automatically.
-   Shows a sign in / create account / guest popup the first time a device opens any PROGO page. */
+   Anyone can start answering straight away. After 10 answers, the first time a question comes back for review, a free account is needed; the answers so far are kept in it. */
 (function(){
 var URL='https://xfiqxgmlespbsjtixlwp.supabase.co',KEY='sb_publishable_UF8zB136KK_fF0F66xqjWQ_dKUuGtof';
 var SKIP=/:(firstopen_sent|reported|progo_tab|sync_user)$/;
-var K={acct:'progo_acct',user:'progo_sync_user',pin:'progo_sync_pin',meta:'progo_sync_meta',opens:'progo_guest_opens'};
+var K={acct:'progo_acct',user:'progo_sync_user',pin:'progo_sync_pin',meta:'progo_sync_meta',opens:'progo_guest_opens',count:'progo_guest_count',rev:'progo_guest_review',wall:'progo_guest_wall'};
 function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function rm(k){try{localStorage.removeItem(k)}catch(e){}}
@@ -100,6 +100,8 @@ var CSS='#pgx-ov{position:fixed;inset:0;background:rgba(10,20,35,.55);display:fl
 '#pgx-tabs{display:flex;border-bottom:1px solid #c8ced6}#pgx-tabs button{flex:1;padding:10px;border:0;background:#f3f5f8;color:#666;cursor:pointer;font:inherit;font-size:13px;border-bottom:2px solid transparent;border-radius:0}#pgx-tabs button.on{background:#fff;color:#222;font-weight:bold;border-bottom-color:#295f99}'+
 '.pgx-b{padding:16px}.pgx-b label{display:block;font-size:12px;color:#666;margin:10px 0 4px}.pgx-b input{width:100%;padding:7px 8px;border:1px solid #c8ced6;border-radius:3px;font-size:16px;background:#fff;color:#222;font-family:inherit}'+
 '.pgx-b input:focus{outline:none;border-color:#295f99;box-shadow:0 0 0 2px rgba(41,95,153,.2)}.pgx-pin{letter-spacing:6px;font-family:monospace!important}'+
+'#pgx-ask{padding:14px 16px 12px}#pgx-ask b{display:block;font-size:17px;margin-bottom:4px}#pgx-ask span{font-size:13px;color:#555}html.dark #pgx-ask span{color:#9aa4b1}'+
+'.hd>div{position:relative}.hd #pgx-accbtn{position:absolute;right:0;top:0;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:8px;padding:8px 12px;font:600 14px system-ui,sans-serif;cursor:pointer}'+
 '.pgx-hint{font-size:11px;margin-top:4px;min-height:14px;color:#666}.pgx-hint.bad{color:#c62828}.pgx-hint.ok{color:#2e7d32}'+
 '.pgx-btn{width:100%;margin-top:14px;padding:9px;background:#295f99;color:#fff;border:0;border-radius:3px;font:inherit;font-size:14px;cursor:pointer}.pgx-btn:disabled{opacity:.5;cursor:default}'+
 '.pgx-err{color:#c62828;font-size:12px;margin-top:8px;min-height:16px}.pgx-info{background:#eef3f9;border-radius:3px;padding:8px 10px;font-size:12px;color:#295f99;margin-bottom:4px}'+
@@ -124,6 +126,7 @@ function build(){
  if(ov)return;var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
  ov=document.createElement('div');ov.id='pgx-ov';ov.className='pgx-hide';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
  ov.innerHTML='<div id=pgx-card><div id=pgx-head><div id=pgx-logo>R</div><div><div class=t>PROGO</div><div class=s>Practice exams for LF UPJŠ students</div></div></div>'+
+ '<div id=pgx-ask class=pgx-hide><b id=pgx-askt></b><span>The questions you\'ve answered now come back for review. Your account keeps your answers so far, and saves your progress on every device. Just pick a username and a PIN.</span></div>'+
  '<div id=pgx-tabs><button data-t=signin>Sign in</button><button data-t=signup>Create account</button></div>'+
  '<div class=pgx-b id=pgx-signin><div class="pgx-info pgx-hide" id=pgx-msg></div><label for=pgx-su>Username</label><input id=pgx-su autocomplete=username autocapitalize=off spellcheck=false maxlength=20>'+
  '<label for=pgx-sp>PIN</label><input id=pgx-sp class=pgx-pin type=password inputmode=numeric maxlength=12 autocomplete=current-password>'+
@@ -133,18 +136,19 @@ function build(){
  '<label for=pgx-cp>Choose a 4-digit PIN</label><input id=pgx-cp class=pgx-pin type=password inputmode=numeric maxlength=4 autocomplete=new-password>'+
  '<label for=pgx-cp2>Confirm PIN</label><input id=pgx-cp2 class=pgx-pin type=password inputmode=numeric maxlength=4 autocomplete=new-password><div class=pgx-hint id=pgx-cph></div>'+
  '<button class=pgx-btn id=pgx-cb disabled>Create account</button><div class=pgx-err id=pgx-ce></div></div>'+
- '<div id=pgx-foot><button class=pgx-link id=pgx-gu>Continue as guest</button><br><span style="font-size:11px">Guest progress is saved on this device only.</span></div></div>';
+ '<div id=pgx-foot><button class=pgx-link id=pgx-gu>Continue as guest</button><button class="pgx-link pgx-hide" id=pgx-gb style="margin:0 12px">‹ All subjects</button><br><span style="font-size:11px"><span id=pgx-gun>Guest progress is saved on this device only.</span></span></div></div>';
  document.body.appendChild(ov);
  var $=function(i){return document.getElementById(i)};
  ov.querySelectorAll('#pgx-tabs button').forEach(function(b){b.onclick=function(){tab(b.getAttribute('data-t'))}});
  ov.querySelectorAll('.pgx-pin').forEach(function(i){i.addEventListener('input',function(){var mx=+i.getAttribute('maxlength');i.value=i.value.replace(/\D/g,'').slice(0,mx)})});
  $('pgx-fg').onclick=function(){$('pgx-fgn').classList.toggle('pgx-hide')};
- $('pgx-gu').onclick=function(){s(K.acct,'guest');s(K.opens,'1');closePopup();refreshPanels()};
+ $('pgx-gb').onclick=function(){location.href=new window.URL('../',location.href).href};
+ $('pgx-gu').onclick=function(){if(wallOn)passT=Date.now()+600000;s(K.acct,'guest');closePopup();refreshPanels()};
  function busyBtn(b,on,txt){b.disabled=on;b.textContent=txt}
  async function si(){var u=$('pgx-su').value.trim().toLowerCase(),p=$('pgx-sp').value;$('pgx-se').textContent='';
   if(!/^[a-z0-9_.-]{3,20}$/.test(u)||!/^[0-9]{4,12}$/.test(p)){$('pgx-se').textContent='Enter your username and PIN.';return}
   busyBtn($('pgx-sb'),true,'Signing in…');var r=await doSignIn(u,p);busyBtn($('pgx-sb'),false,'Sign in');
-  if(!r.ok){$('pgx-se').textContent=wrongPin(r.msg)?'Username or PIN is wrong.':r.msg;return}
+  if(!r.ok){if(r.net)wallFail();$('pgx-se').textContent=wrongPin(r.msg)?'Username or PIN is wrong.':r.msg;return}
   done(r)}
  $('pgx-sb').onclick=si;[$('pgx-su'),$('pgx-sp')].forEach(function(i){i.addEventListener('keydown',function(e){if(e.key==='Enter')si()})});
  function chk(){var u=$('pgx-cu').value.trim().toLowerCase(),p1=$('pgx-cp').value,p2=$('pgx-cp2').value,ok=true,uh=$('pgx-cuh'),ph=$('pgx-cph');
@@ -158,23 +162,52 @@ function build(){
  ['pgx-cu','pgx-cp','pgx-cp2'].forEach(function(i){$(i).addEventListener('input',function(){$('pgx-ce').textContent='';chk()})});
  $('pgx-cb').onclick=async function(){if(!chk())return;var u=$('pgx-cu').value.trim().toLowerCase(),p=$('pgx-cp').value;$('pgx-ce').textContent='';
   busyBtn($('pgx-cb'),true,'Creating…');var r=await doSignUp(u,p);busyBtn($('pgx-cb'),false,'Create account');
-  if(!r.ok){$('pgx-ce').textContent=r.msg;if(/taken/.test(r.msg)){$('pgx-cuh').className='pgx-hint bad';$('pgx-cuh').textContent='✘ Taken, try another'}return}
+  if(!r.ok){if(r.net)wallFail();$('pgx-ce').textContent=r.msg;if(/taken/.test(r.msg)){$('pgx-cuh').className='pgx-hint bad';$('pgx-cuh').textContent='✘ Taken, try another'}return}
   done(r)};
 }
 function tab(t){var $=function(i){return document.getElementById(i)};
  ov.querySelectorAll('#pgx-tabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===t)});
  $('pgx-signin').classList.toggle('pgx-hide',t!=='signin');$('pgx-signup').classList.toggle('pgx-hide',t!=='signup');
  setTimeout(function(){var f=t==='signin'?($('pgx-su').value?$('pgx-sp'):$('pgx-su')):$('pgx-cu');try{f.focus({preventScroll:true})}catch(e){}},30)}
-function openPopup(t,msg){build();var m=document.getElementById('pgx-msg');m.textContent=msg||'';m.classList.toggle('pgx-hide',!msg);
+var wallOn=false;
+function openPopup(t,msg,ask){build();wallOn=!!ask;var ah=document.getElementById('pgx-ask');ah.classList.toggle('pgx-hide',!ask);document.getElementById('pgx-askt').textContent=ask||'';
+ var gu=document.getElementById('pgx-gu');gu.textContent='Continue as guest';gu.classList.toggle('pgx-hide',!!ask);document.getElementById('pgx-gun').classList.toggle('pgx-hide',!!ask);document.getElementById('pgx-gb').classList.toggle('pgx-hide',!ask);
+ var m=document.getElementById('pgx-msg');m.textContent=msg||'';m.classList.toggle('pgx-hide',!msg);
  document.getElementById('pgx-su').value=g(K.user)||'';hideNudge();ov.classList.remove('pgx-hide');tab(t||'signin')}
 function closePopup(){if(ov)ov.classList.add('pgx-hide')}
-function done(r){closePopup();if(r.changed){location.reload();return}refreshPanels();status('All progress saved online.');checkAdmin()}
+function done(r){closePopup();hideNudge();if(r.changed){location.reload();return}startSaving();refreshPanels();status('All progress saved online.');checkAdmin()}
 
-/* gentle reminder for guests */
+/* ---------- free account at the first review ----------
+   Study: a guest with 10 or more answers needs an account the first time a question comes back for review. If a review comes up
+   before that, it is free and the account is needed once they reach 10. From then on all of Study needs it.
+   Mock exam: never interrupted, and the results stay visible with a small bar; the first one is free, the next needs the account.
+   Guide, Answers and the home page stay open. If the guest is offline or the server can't be reached, they can carry on. */
+var FREE_ANSWERS=10,passT=0,examN=0,examT=null;
+function guestOk(){return signedIn()||navigator.onLine===false||Date.now()<passT}
+function guestN(){return +g(K.count)||0}
+/* the question on screen in Study: 0 none or already answered, 1 new, 2 back for review */
+function question(){try{if(cur==null)return 0;
+ if(typeof answered!=='undefined')return answered?0:S[cur]?2:1;
+ return shown?0:SR[cid(cur)]?2:1}catch(e){return 0}}
+function oldGuest(){try{if(!g(K.count)){var n=Object.keys(typeof SR!=='undefined'?SR:S).length;if(n)s(K.count,n)}}catch(e){}}
+function wallPopup(){s(K.wall,1);hideNudge();openPopup('signup','','Create a free account to keep going')}
+function wallFail(){if(!wallOn)return;var b=document.getElementById('pgx-gu');b.textContent='Carry on for now';b.classList.remove('pgx-hide')}
 function hideNudge(){var n=document.getElementById('pgx-nudge');if(n)n.remove()}
-function nudge(){build();var n=document.createElement('div');n.id='pgx-nudge';
- n.innerHTML='You\'re using PROGO as a guest. Create a free account so your progress isn\'t lost when you switch device?<div class=a><button class=n>Not now</button><button class=y>Create account</button></div>';
+function bar(text){build();hideNudge();var n=document.createElement('div');n.id='pgx-nudge';
+ n.innerHTML='<span></span><div class=a><button class=n>Close</button><button class=y>Create account</button></div>';n.firstChild.textContent=text;
  n.querySelector('.n').onclick=hideNudge;n.querySelector('.y').onclick=function(){hideNudge();openPopup('signup')};document.body.appendChild(n)}
+function popupOpen(){return ov&&!ov.classList.contains('pgx-hide')}
+function where(){try{if(typeof tabNow!=='undefined')return tabNow}catch(e){}try{if(typeof view!=='undefined')return view}catch(e){}return ''}
+function guestAnswer(mode){
+ if(signedIn())return;s(K.count,guestN()+1);
+ if(mode==='exam'){examN++;clearTimeout(examT);examT=setTimeout(examAsk,1500)}}
+function examAsk(){var n=examN;examN=0;if(n>=FREE_ANSWERS)s(K.wall,1);if(n<5||signedIn()||popupOpen())return;
+ bar('Keep this result? Create a free account and your exam history is saved on every device.')}
+function askTick(){if(guestOk()||popupOpen()||where()!=='study'||document.visibilityState==='hidden')return;
+ var q=question();if(q===2&&!g(K.rev))s(K.rev,1);
+ if(q&&(g(K.wall)||(g(K.rev)&&guestN()>=FREE_ANSWERS)))wallPopup()}
+function gateExams(){['exStart','examStart'].forEach(function(k){var f=window[k];if(typeof f!=='function'||f.__pg)return;
+ var w=function(){if(!guestOk()&&g(K.wall)){wallPopup();return}return f.apply(this,arguments)};w.__pg=1;window[k]=w})}
 
 /* ---------- account panel (hub + each subject's Guide) ---------- */
 var panels=[];
@@ -214,7 +247,7 @@ function refreshPanels(){panels.forEach(function(box){
   box.querySelector('.pgx-in').onclick=function(){closeAccount();openPopup('signin')};box.querySelector('.pgx-new').onclick=function(){closeAccount();openPopup('signup')}}
  box.classList.add('pgx-panel')});
  try{adminUI()}catch(e){}
- var ab=document.getElementById('pgx-accbtn');if(ab)ab.textContent=signedIn()?'👤 '+g(K.user):'👤 Sign in'}
+ var ab=document.getElementById('pgx-accbtn');if(ab)ab.textContent=(ab.closest('.hd')?'':'👤 ')+(signedIn()?g(K.user):'Sign in')}
 
 /* account window, opened from the top bar on subject pages */
 var acc=null;
@@ -237,6 +270,7 @@ function logVisit(){
 
 /* ---------- "All subjects" button on subject pages ---------- */
 function homeButton(){
+ var hd=document.querySelector('.hd>div');if(hd&&!document.getElementById('pgx-accbtn')){var h=document.createElement('button');h.id='pgx-accbtn';h.onclick=openAccount;hd.appendChild(h)}
  var br=document.querySelector('.top .brand');if(!br||document.getElementById('pgx-home'))return;
  var hub=new window.URL('../',location.href).href;
  var b=document.createElement('button');b.id='pgx-home';b.textContent='‹ All subjects';b.title='Back to all subjects';
@@ -280,23 +314,25 @@ function logAnswer(app,id,ok){var t=Date.now(),gap=lastAns?Math.round((t-lastAns
  var mode='exam';try{if(typeof cur!=='undefined'&&cur===id)mode='study'}catch(e){}
  var v=Number(ok);if(!isFinite(v))v=ok?1:0;v=Math.max(0,Math.min(1,v));
  var q=aq();q.push({app:app,sid:(window.PROGO_POS2SID||{})[id]||null,did:(g('progo_did')||'').slice(0,40)||null,username:signedIn()?g(K.user):null,mode:mode,ok:v,secs:gap});
- if(q.length>500)q=q.slice(-500);s(AQK,JSON.stringify(q));if(q.length>=25)flushAct()}
+ if(q.length>500)q=q.slice(-500);s(AQK,JSON.stringify(q));if(q.length>=25)flushAct();
+ try{guestAnswer(mode)}catch(e){}}
 async function flushAct(keep){var q=aq();if(!q.length||flushing||navigator.onLine===false)return;flushing=true;var batch=q.slice(0,200);
  try{var body=JSON.stringify(batch);var r=await fetch(URL+'/rest/v1/progo_activity',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:body,keepalive:!!keep&&body.length<60000});
   if(r.ok){var now=aq();s(AQK,JSON.stringify(now.slice(batch.length)))}}catch(e){}finally{flushing=false}}
 function hookActivity(){var app=window.PROGO_APP;if(!app||typeof window.wsAdd!=='function'||window.wsAdd.__pg)return;var orig=window.wsAdd;
  var w=function(id,ok){var r=orig.apply(this,arguments);try{logAnswer(app,id,ok)}catch(e){}return r};w.__pg=1;window.wsAdd=w}
 
+var saving=false;
+function startSaving(){if(saving)return;saving=true;setInterval(push,30000);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')push(true);else pull()})}
+
 function start(){
- logVisit();noteUse();fetchOv();hookActivity();flushAct();setInterval(flushAct,20000);
+ logVisit();noteUse();fetchOv();hookActivity();oldGuest();gateExams();flushAct();setInterval(flushAct,20000);
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flushAct(true)});homeButton();
  var b=document.getElementById('progo-sync');if(b)panels.push(b);
  build();refreshPanels();
- var a=g(K.acct);
- if(a==='user'&&signedIn()){pull();checkAdmin();setInterval(push,30000);
-  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')push(true);else pull()})}
- else if(a==='guest'){var n=(+g(K.opens)||0)+1;s(K.opens,n);if(n===5||(n>5&&n%15===0))setTimeout(nudge,1500)}
- else openPopup('signin');
+ if(signedIn()){pull();checkAdmin();startSaving()}
+ setInterval(askTick,400);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
