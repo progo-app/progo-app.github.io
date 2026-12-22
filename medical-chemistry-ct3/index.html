@@ -131,7 +131,7 @@ function fixDraw(){const q=Q(fixId);let h;
   <button class="fo del" onclick="fixGo('del')"><b>Delete this question</b><small>A duplicate, or a broken question</small></button>
   <div class=acts>${qFixed(fixId)?`<button onclick="fixRestore()">Restore original answers</button>`:''}${qEdited(fixId)?`<button onclick="editRestore()">Restore original text</button>`:''}${btnCancel}</div>`}
  else if(fixStep=='ans'){h=`<h3 style="margin-top:0">Change an answer</h3>
-  <div class=warn>⚠️ Only do this if you are <b>sure</b>, for example after checking your lecture slides or textbook. The new answer applies everywhere this statement appears in PROGO on this device.</div>
+  <div class=warn>⚠️ Only do this if you are <b>sure</b>, for example from your textbook. The new answer applies everywhere this statement appears in PROGO on this device.</div>
   <p class=sub style="margin:6px 0">Tap the statement whose answer is wrong:</p>
   ${q[1].map(k=>`<button class=fo onclick="fixSel=${k};fixGo('ans2')"><b>${YN(ST[k][1])}</b> · ${esc(ST[k][0])}${k in FIX?`<small>you changed this (original: ${YN(ORIG[k])})</small>`:''}</button>`).join('')}
   <div class=acts>${btnBack('menu')}${btnCancel}</div>`}
