@@ -2,8 +2,8 @@
    Each entry: d = date added, f = subject folder, t = 'new' | 'updated', n = short note.
    Year and subject come from where the link sits on the hub, so entries never need them. */
 var PROGO_UPDATES=[
- {d:'2026-12-22',f:'physiology2-ct1',t:'new',n:'251 questions, sorted by the official week-by-week topics'},
- {d:'2026-12-22',f:'physiology2-ct2',t:'new',n:'159 questions, sorted by the official week-by-week topics'},
+ {d:'2026-12-22',f:'physiology2-ct1',t:'new',n:'250 questions, sorted by the official week-by-week topics'},
+ {d:'2026-12-22',f:'physiology2-ct2',t:'new',n:'135 questions, sorted by the official week-by-week topics'},
  {d:'2026-12-22',f:'physiology2-ct3',t:'new',n:'277 questions, sorted by the official week-by-week topics'},
  {d:'2026-12-13',f:'social-medicine',t:'new',n:'new subject: 187 questions from past Forms tests and the question list'},
  {d:'2026-12-13',f:'medical-ethics',t:'updated',n:'+332 questions: the full question database and the 2026/27 Forms test'},
