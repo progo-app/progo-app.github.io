@@ -9,7 +9,7 @@ var PROGO_UPDATES=[
  {d:'2026-12-23',f:'internal2-ct',t:'new',n:'281 questions from 12 past tests, sorted by the official week-by-week topics'},
  {d:'2026-12-23',f:'hygiene',t:'new',n:'new subject: 178 questions from past papers, sorted by the official week-by-week topics'},
  {d:'2026-12-23',f:'nursingcare2-final',t:'new',n:'new subject: 166 questions and 25 picture cards, covering Nursing Care 1 and 2 by the official topics'},
- {d:'2026-12-23',f:'internal1-ct',t:'new',n:'60 questions from the 2016, 2019 and 2020 credit tests'},
+ {d:'2026-12-23',f:'internal1-ct',t:'new',n:'60 questions from past credit tests'},
  {d:'2026-12-22',f:'physiology2-ct1',t:'new',n:'250 questions, sorted by the official week-by-week topics'},
  {d:'2026-12-22',f:'physiology2-ct2',t:'new',n:'135 questions, sorted by the official week-by-week topics'},
  {d:'2026-12-22',f:'physiology2-ct3',t:'new',n:'277 questions, sorted by the official week-by-week topics'},
