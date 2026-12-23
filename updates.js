@@ -4,7 +4,7 @@
 var PROGO_UPDATES=[
  {d:'2026-12-23',f:'pathoanatomy2-ct1',t:'new',n:'453 questions from past papers, sorted by the official week-by-week topics'},
  {d:'2026-12-23',f:'pathoanatomy2-ct2',t:'new',n:'264 questions from past papers, sorted by the official week-by-week topics'},
- {d:'2026-12-23',f:'microbiology1-ct',t:'new',n:'289 questions from the 2020-2026 papers, sorted by the official week-by-week topics'},
+ {d:'2026-12-23',f:'microbiology1-ct',t:'new',n:'288 questions from the 2020-2026 papers, sorted by the official week-by-week topics'},
  {d:'2026-12-23',f:'epidemiology-final',t:'new',n:'new subject: 334 questions from past papers, sorted by the official week-by-week topics'},
  {d:'2026-12-23',f:'internal2-ct',t:'new',n:'281 questions from 12 past tests, sorted by the official week-by-week topics'},
  {d:'2026-12-23',f:'hygiene',t:'new',n:'new subject: 178 questions from past papers, sorted by the official week-by-week topics'},
