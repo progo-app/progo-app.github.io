@@ -22,7 +22,7 @@ label.l{display:block;font-size:12px;color:#6b7787;margin:10px 0 4px;font-weight
 table.t{width:100%;border-collapse:collapse;font-size:14px}table.t th{text-align:left;color:#6b7787;font-weight:600;font-size:12px;padding:6px 6px;border-bottom:1px solid #d8dee6;cursor:pointer;white-space:nowrap}table.t td{padding:7px 6px;border-bottom:1px solid #eef1f5;vertical-align:top}table.t tr.u{cursor:pointer}table.t tr.u:hover td{background:#f5f8fb}.scroll{overflow-x:auto}
 </style></head><body>
 <header><b>PROGO admin</b><span id=who class=muted style="color:#dbe7f5"></span><a href="../">← Back to PROGO</a></header>
-<nav id=tabs><button data-t=reports class=on>Reports</button><button data-t=questions>Questions</button><button data-t=inbox>Messages</button><button data-t=activity>Activity</button><button data-t=stats>Stats</button></nav>
+<nav id=tabs><button data-t=reports class=on>Reports</button><button data-t=questions>Questions</button><button data-t=users>Users</button><button data-t=inbox>Messages</button><button data-t=activity>Activity</button><button data-t=stats>Stats</button></nav>
 <div class=w id=main><div class=card>Loading…</div></div>
 <div class=msg id=msg></div>
 <script src="../ids.js"></script>
@@ -56,7 +56,7 @@ function qText(B,x){var e=eff(B,x);if(isStmt(B))return e.q+' '+x.q[1].map(functi
 /* ---------- tabs ---------- */
 var TAB='reports';
 document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){go(b.dataset.t)}});
-function go(t,arg){TAB=t;document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});({reports:showReports,questions:showQuestions,inbox:showInbox,stats:showStats,activity:showActivity})[t](arg)}
+function go(t,arg){TAB=t;document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});({reports:showReports,questions:showQuestions,users:showUsers,inbox:showInbox,stats:showStats,activity:showActivity})[t](arg)}
 
 /* ---------- reports ---------- */
 var REP=null,RF='open';
@@ -150,17 +150,34 @@ async function showActivity(){main.innerHTML='<div class=card>Loading activity�
   '<div class=card><b>Most-missed questions</b> <span class=muted>(15+ answers, all time). A very low right % often means the answer key is wrong.</span><div id=hard class=muted style="margin-top:6px">'+((r.hardest||[]).length?'Loading question text…':'Not enough answers yet.')+'</div></div>';
  main.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){ACT.days=+b.dataset.d;showActivity()}});
  main.querySelectorAll('th[data-s]').forEach(function(t){t.onclick=function(){ACT.sort=t.dataset.s;showActivity()}});
- main.querySelectorAll('tr.u').forEach(function(t){t.onclick=function(){showUser(t.dataset.u)}});
+ main.querySelectorAll('tr.u').forEach(function(t){t.onclick=function(){showUser(t.dataset.u,showActivity)}});
  if((r.hardest||[]).length){var out=[];for(var i=0;i<r.hardest.length;i++){var h=r.hardest[i],sub=A[h.app],txt='(question not found: it may have been edited)';
    if(sub){try{var B=await bank(sub.f),x=B.Q.find(function(q){return q.sid===h.sid});if(x)txt=eff(B,x).q}catch(e){}}
    out.push('<div class=card style="margin:6px 0"><span class="pill'+(h.acc<25?' del':'')+'">'+h.acc+'% right</span><span class=muted>'+h.n+' answers · '+esc(sub?sub.title:h.app)+'</span><div style="margin-top:4px;color:#1f2a37">'+esc(txt)+'</div>'+(sub?'<button class=b data-f="'+esc(sub.f)+'" data-q="'+esc(String(txt).slice(0,80))+'">Open in editor</button>':'')+'</div>')}
   var hd=document.getElementById('hard');if(hd){hd.innerHTML=out.join('');hd.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){go('questions',{f:b.dataset.f,search:b.dataset.q})}})}}}
-async function showUser(who){main.innerHTML='<div class=card>Loading '+esc(who)+'…</div>';var r=await rpc('progo_admin_user',{who:who,days:30});if(!r.ok)return main.innerHTML='<div class="card bad">'+esc(r.msg)+'</div>';
+async function showUser(who,back){main.innerHTML='<div class=card>Loading '+esc(who)+'…</div>';var r=await rpc('progo_admin_user',{who:who,days:30});if(!r.ok)return main.innerHTML='<div class="card bad">'+esc(r.msg)+'</div>';
  var A=await appFolders(),days={};(r.daily||[]).forEach(function(x){(days[x.d]=days[x.d]||[]).push(x)});
- main.innerHTML='<button class=b id=uback>← Activity</button><div class=card style="margin-top:8px"><div style="font-size:20px;font-weight:700">'+esc(r.who)+'</div><div class=muted>'+(r.account?'Account since '+fmtD(r.account.created)+' · last seen '+fmtD(r.account.last_seen):'')+'</div></div>'+
+ main.innerHTML='<button class=b id=uback>← '+(back===showUsers?'Users':'Activity')+'</button><div class=card style="margin-top:8px"><div style="font-size:20px;font-weight:700">'+esc(r.who)+'</div><div class=muted>'+(r.account?'Account since '+fmtD(r.account.created)+' · last seen '+fmtD(r.account.last_seen):'')+'</div>'+(r.account?'<div id=pinbox></div>':'')+'</div>'+
   (Object.keys(days).length?Object.keys(days).sort().reverse().map(function(d){var L=days[d],a=L.reduce(function(t,x){return t+x.answers},0),m=L.reduce(function(t,x){return t+x.minutes},0);
    return '<div class=card><b>'+esc(d)+'</b> <span class=muted>· '+a+' answers · '+mins(m)+'</span>'+L.map(function(x){return '<div class=row style="margin-top:4px"><span>'+esc(A[x.app]?A[x.app].title:x.app)+'</span><span class=muted style="text-align:right">'+x.answers+' answers · '+x.acc+'% right · '+mins(x.minutes)+(x.exam_answers?' · '+x.exam_answers+' in exams':'')+'</span></div>'}).join('')+'</div>'}).join(''):'<div class="card muted">No activity in the last 30 days.</div>');
- document.getElementById('uback').onclick=function(){showActivity()}}
+ document.getElementById('uback').onclick=function(){back()};if(r.account)pinBox(r.who)}
+
+/* ---------- users ---------- */
+var USQ='',USN=0;
+function showUsers(){main.innerHTML='<div class=card><input type=search id=us placeholder="Search by username…" autocapitalize=off autocomplete=off spellcheck=false value="'+esc(USQ)+'"><div class=muted id=un style="margin-top:6px"></div></div><div id=ul><div class=card>Loading…</div></div>';
+ var tm;$('#us').oninput=function(){clearTimeout(tm);USQ=this.value;tm=setTimeout(drawUsers,250)};drawUsers()}
+async function drawUsers(){var n=++USN,r=await rpc('progo_admin_users',{q:USQ}),box=$('#ul');if(n!==USN||!box)return;
+ if(!r.ok){$('#un').textContent='';box.innerHTML='<div class="card bad">'+esc(r.msg)+'</div>';return}
+ $('#un').textContent=(USQ.trim()?r.total+(r.total===1?' user found':' users found'):r.total+' users, most recently seen first')+(r.total>r.items.length?' · showing '+r.items.length:'');
+ box.innerHTML=r.items.map(function(x){return '<div class="card q" data-u="'+esc(x.username)+'">'+(x.admin?'<span class="pill ed">admin</span>':'')+(x.locked?'<span class="pill open">locked: too many wrong PINs</span>':'')+'<b>'+esc(x.username)+'</b><div class=muted>Joined '+fmtD(x.created_at)+(x.last_seen?' · last seen '+fmtD(x.last_seen):'')+'</div></div>'}).join('')||'<div class="card muted">No user with that name. Try just part of it.</div>';
+ box.querySelectorAll('[data-u]').forEach(function(c){c.onclick=function(){showUser(c.dataset.u,showUsers)}})}
+function pinBox(who){var b=$('#pinbox');b.innerHTML='<button class=b id=pr>Reset PIN</button>';
+ $('#pr').onclick=function(){b.innerHTML='<div style="margin-top:10px">Give <b>'+esc(who)+'</b> a new PIN? The old one stops working straight away. Saved progress is kept.</div><button class="b p" id=py>Yes, reset it</button><button class=b id=pn>Cancel</button>';
+  $('#pn').onclick=function(){pinBox(who)};
+  $('#py').onclick=async function(){this.disabled=true;var r=await rpc('progo_admin_reset_pin',{who:who});if(!b.isConnected)return;if(!r.ok){pinBox(who);return toast(r.msg)}
+   var t='Your PROGO PIN has been reset. Username: '+r.who+', new PIN: '+r.pin+'. You can change it under Your account after you sign in.';
+   b.innerHTML='<div class=muted style="margin-top:10px">New PIN for '+esc(r.who)+'. It is shown only once, so copy it now.</div><div style="font-size:32px;font-weight:700;letter-spacing:8px">'+esc(r.pin)+'</div><button class="b p" id=pc>Copy message for them</button>';
+   $('#pc').onclick=function(){navigator.clipboard.writeText(t).then(function(){toast('Copied')},function(){toast('Could not copy. Write the PIN down.')})}}}}
 /* ---------- stats ---------- */
 async function showStats(){main.innerHTML='<div class=card>Loading…</div>';var r=await rpc('progo_admin_stats');if(!r.ok)return main.innerHTML='<div class="card bad">'+esc(r.msg)+'</div>';
  var mx=Math.max.apply(null,(r.days||[]).map(function(d){return d.dv}).concat([1]));
