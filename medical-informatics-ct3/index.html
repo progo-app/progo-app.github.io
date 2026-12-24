@@ -154,10 +154,10 @@ function fixDraw(){const q=Q(fixId),c=q[2];let h;
   <div class=warn>You can bring it back later: in the <b>Answers</b> tab, tap <b>Show deleted questions</b> and then <b>Restore</b>.</div>
   <div class=acts><button class="primary danger" onclick="delSave()">Yes, delete it</button>${btnBack('del')}${btnCancel}</div>`}
  $('#fixbox').innerHTML=h;const t=document.querySelector('#fixbox textarea');if(t)t.focus()}
-function editCheck(){const q=$('#edq').value.trim().replace(/\s+/g,' '),o=[0,1,2,3].map(j=>$('#ed'+j).value.trim().replace(/\s+/g,' '));
+function editCheck(){const q=$('#edq').value.trim().replace(/\s+/g,' '),o=Q(fixId)[1].map((_,j)=>$('#ed'+j).value.trim().replace(/\s+/g,' '));
  fixDraft={q,o};
  if(!q||o.some(x=>!x))return $('#edmsg').innerHTML='<div class=warn>The question and all 4 options need some text. If an option is missing, delete the question instead.</div>';
- if(new Set(o.map(x=>x.toLowerCase())).size<4)return $('#edmsg').innerHTML='<div class=warn>Two options are the same. If the question really has duplicate options, delete it instead.</div>';
+ if(new Set(o.map(x=>x.toLowerCase())).size<o.length)return $('#edmsg').innerHTML='<div class=warn>Two options are the same. If the question really has duplicate options, delete it instead.</div>';
  const Q0=Q(fixId);if(q==Q0[0]&&o.every((x,j)=>x==Q0[1][j]))return $('#edmsg').innerHTML='<div class=warn>Nothing has changed yet.</div>';
  fixGo('edit2')}
 function fixStore(){LS.set('progo_fix',JSON.stringify(FIX));LS.set('progo_edit',JSON.stringify(EDIT));LS.set('progo_del',JSON.stringify(DEL));fixApply();fixClose();fixRefresh()}
