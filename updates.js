@@ -2,6 +2,7 @@
    Each entry: d = date added, f = subject folder, t = 'new' | 'updated', n = short note.
    Year and subject come from where the link sits on the hub, so entries never need them. */
 var PROGO_UPDATES=[
+ {d:'2026-12-25',f:'slovak2',t:'new',n:'new subject: 5 practice papers for the written test, on a sheet you fill in'},
  {d:'2026-12-25',f:'pathophysiology2-ct3',t:'new',n:'106 practice questions on the heart and lungs, sorted by the official week-by-week topics'},
  {d:'2026-12-25',f:'pathophysiology2-ct4',t:'new',n:'211 practice questions on nerves, hormones, diabetes and digestion, sorted by the official week-by-week topics'},
  {d:'2026-12-23',f:'psychology-final',t:'new',n:'new subject: 116 practice questions, sorted by the official week-by-week topics'},
