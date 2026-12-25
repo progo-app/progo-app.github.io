@@ -64,7 +64,7 @@ html.dark .yn th{color:#ff7b6b}html.dark .yn td{border-color:#2e3440}html.dark .
 html.dark .yn tr.right{background:#16291c}html.dark .yn tr.wrong{background:#33191e}html.dark .yn tr.right td.st{color:#a6e0a6}html.dark .yn tr.wrong td.st{color:#f3a9a9}html.dark .yn td.cor{background:#2c5a34}
 @media(max-width:600px){.yn th,.yn td.yc{width:36px}.yn td.st{font-size:14.5px}}
 .wsr{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eee}.wsl{flex:1;min-width:0}.wsl small{display:block;color:#888;font-size:12px}.wsb{width:90px;height:10px;background:#eee;border-radius:5px;overflow:hidden;flex:none}.wsb span{display:block;height:100%}.wsb .ok{background:#5cb85c}.wsb .lo{background:#d9534f}.wsp{width:42px;text-align:right;flex:none}html.dark .wsr{border-color:#333a44}html.dark .wsb{background:#333a44}
-/* selected circle = Rogo blue */.sel .rad{border-color:#1a73c8}.sel .rad:after{background:#1a73c8}html.dark .sel .rad{border-color:#6aa8e8}html.dark .sel .rad:after{background:#6aa8e8}.ynb.on .rc{border-color:#1a73c8;background:radial-gradient(circle,#1a73c8 0 42%,#fff 46%)}html.dark .ynb.on .rc{border-color:#6aa8e8;background:radial-gradient(circle,#6aa8e8 0 42%,#1e232a 46%)}</style></head><body>
+/* selected circle = Rogo blue */.sel .rad{border-color:#1a73c8}.sel .rad:after{background:#1a73c8}html.dark .sel .rad{border-color:#6aa8e8}html.dark .sel .rad:after{background:#6aa8e8}.ynb.on .rc{border-color:#1a73c8;background:radial-gradient(circle,#1a73c8 0 42%,#fff 46%)}html.dark .ynb.on .rc{border-color:#6aa8e8;background:radial-gradient(circle,#6aa8e8 0 42%,#1e232a 46%)}</style><link rel=stylesheet href="../study.css"></head><body>
 <script>
 function thmApply(){var m='light';try{m=localStorage.getItem('progo_theme')||'light'}catch(e){}
 var ext=document.documentElement.getAttribute('data-theme');
@@ -174,7 +174,7 @@ function delSave(){const id=fixId;DEL[id]={why:delWhy,t:Date.now()};rpt('Deleted
 function delRestore(id){delete DEL[id];LS.set('progo_del',JSON.stringify(DEL));fixRefresh()}
 function fixRefresh(){if(tabNow=='answers')ansRender();else if(tabNow=='study'&&cur&&!isDel(cur))drawCard();
  else if(tabNow=='exam'&&X&&X.done){scoreAll();exResults()}else if(tabNow=='guide')guideRender()}
-const allIds=l=>D[l].map((_,i)=>l+'_'+i).filter(id=>!isDel(id));
+let allIds=l=>D[l].map((_,i)=>l+'_'+i).filter(id=>!isDel(id));
 /* ===== the Yes/No table ===== */
 // ord = sids in display order; ans = {sid:1/0}; rev = show answers; fn = click handler name or ''
 function ynTable(ord,ans,rev,fn){
@@ -205,7 +205,7 @@ function stpRender(){const b=$('#stp');if(sel.value!='CUSTOM'){b.style.display='
 function stpSet(){srsTopics=[...document.querySelectorAll('#stp input:checked')].map(x=>x.value);LS.set('srs_topics',JSON.stringify(srsTopics));const d=$('#stp details');const o=d&&d.open;next();const d2=$('#stp details');if(d2&&o)d2.open=true}
 function stpAll(m){srsTopics=m==0?[]:m==1?Object.keys(D):mainL();LS.set('srs_topics',JSON.stringify(srsTopics));next();const d=$('#stp details');if(d)d.open=true}
 let cur=null,answered=false,timer=null,ord=[],sans={},lastSc=0,tagH='';
-const pool=()=>{const v=sel.value,out=[];for(const l of Object.keys(D))if(v=='ALL'||v==l||(v=='MAIN'&&!l.startsWith('LX'))||(v=='CUSTOM'&&srsTopics.includes(l)))out.push(...allIds(l));return out};
+let pool=()=>{const v=sel.value,out=[];for(const l of Object.keys(D))if(v=='ALL'||v==l||(v=='MAIN'&&!l.startsWith('LX'))||(v=='CUSTOM'&&srsTopics.includes(l)))out.push(...allIds(l));return out};
 const fmt=ms=>{const m=Math.round(ms/MIN);if(m<60)return Math.max(1,m)+'m';const h=ms/36e5;if(h<24)return Math.round(h)+'h';const d=ms/DAY;return d<30?Math.round(d)+'d':(d/30).toFixed(1).replace('.0','')+'mo'};
 const base=s=>Object.assign({grad:false,step:0,streak:0,ivl:1,ease:2.5,lapses:0},s||{});
 function quick(s0,ok){const s=base(s0),now=Date.now();
@@ -257,7 +257,7 @@ const st=id=>E[id]||{st:0,n:0,w:0};
 const retired=id=>st(id).st>=2,missed=id=>st(id).n>0&&st(id).st==0,once=id=>st(id).st==1;
 let WS=J('progo_ws',{});
 function wsAdd(id,ok){const l=id.split('_')[0],a=WS[l]||(WS[l]=[]);a.push(ok);if(a.length>30)a.splice(0,a.length-30);LS.set('progo_ws',JSON.stringify(WS))}
-const wsMM=()=>Object.keys(E).filter(id=>E[id].w>0&&D[id.split('_')[0]]&&D[id.split('_')[0]][+id.split('_')[1]]&&!isDel(id)&&!retired(id));
+let wsMM=()=>Object.keys(E).filter(id=>E[id].w>0&&D[id.split('_')[0]]&&D[id.split('_')[0]][+id.split('_')[1]]&&!isDel(id)&&!retired(id));
 function wsHtml(){const r=Object.keys(D).filter(l=>WS[l]&&WS[l].length).map(l=>{const a=WS[l];return{l,n:a.length,p:Math.round(100*a.reduce((s,x)=>s+x,0)/a.length)}}).sort((x,y)=>x.p-y.p||y.n-x.n),mm=wsMM();
  if(!r.length)return `<div class=panel><h3>Weak spots</h3><p class=sub>Answer some questions in Study or Exam and your score for each topic will show here, weakest first.</p></div>`;
  return `<div class=panel><h3>Weak spots</h3><p class=sub>Your score in each topic over your last 30 questions there (Study and Exam, counting each statement you got right), weakest first. <b>Drill</b> starts a 10-question exam on that topic, with the ones you got wrong first.</p>${r.map(o=>`<div class=wsr><span class=wsl>${o.l} – ${esc(T[o.l])}<small>${o.n} question${o.n>1?'s':''}</small></span><span class=wsb><span style="width:${Math.max(o.p,2)}%" class="${o.p>=60?'ok':'lo'}"></span></span><b class=wsp>${o.p}%</b><button onclick="wsDrill('${o.l}')">Drill</button></div>`).join('')}
@@ -349,7 +349,7 @@ function pgFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
 function pgPaste(){const v=$('#pgcode').value;if(!v.trim())return pgMsg('Paste a code into the box first.');pgApply(v)}
 /* ===== ANSWERS ===== */
 function hIndex(){for(const l of Object.keys(D))H[l]=D[l].map(q=>(q[0]+' '+q[1].map(k=>ST[k][0]+' '+ST[k][2]).join(' ')).toLowerCase())}hIndex();H.__ready=1;
-let showDel=false;
+let showDel=false,skipA=()=>false;
 const alec=$('#alec');alec.innerHTML='<option value=ALL>All topics</option>'+Object.keys(D).map(l=>`<option value=${l}>${l} – ${T[l]}</option>`).join('');
 let aT=null;
 function ansSoon(){clearTimeout(aT);aT=setTimeout(ansRender,120)}
@@ -358,7 +358,7 @@ function ansRender(){const terms=$('#asrch').value.trim().toLowerCase().split(/\
  const hl=t=>re?String(t).split(re).map((p,i)=>i%2?`<mark>${esc(p)}</mark>`:esc(p)).join(''):esc(t);
  let out='',tot=0;
  for(const l of Object.keys(D)){if(alec.value!='ALL'&&alec.value!=l)continue;let rows='',n=0;
-  D[l].forEach((q,i)=>{const id=l+'_'+i;if(isDel(id)!=showDel)return;if(terms.length&&!terms.every(t=>H[l][i].includes(t)))return;n++;
+  D[l].forEach((q,i)=>{const id=l+'_'+i;if(isDel(id)!=showDel||skipA(id))return;if(terms.length&&!terms.every(t=>H[l][i].includes(t)))return;n++;
    if(showDel){rows+=`<div class="panel deleted"><div class=qh><span class=num>${i+1}.</span><span>${hl(q[0])}</span></div><p class=sub style="margin:6px 0">Deleted by you: ${esc(DEL[id].why||'')}</p><button onclick="delRestore('${id}')">Restore this question</button></div>`;return}
    rows+=`<div class=panel><div class=qh><span class=num>${i+1}.</span><span>${hl(q[0])}${fixBadge(id)}</span></div><table class="yn ro"><thead><tr><th style="width:auto"></th><th>Yes</th><th>No</th></tr></thead><tbody>${q[1].map(k=>{const s=ST[k];return `<tr><td class=st>${hl(s[0])}${s[2]?`<div class=why>${hl(s[2])}</div>`:''}</td><td class="yc${s[1]?' cor on':''}"><span class=rad></span></td><td class="yc${s[1]?'':' cor on'}"><span class=rad></span></td></tr>`}).join('')}</tbody></table>${fixLink(id)}</div>`});
   if(n){tot+=n;out+=`<div class=sec>${l} &nbsp; ${esc(T[l])} <span style="float:right;font-weight:normal">${n}</span></div>${rows}`}}
@@ -381,4 +381,4 @@ function progoReport(k,id,q,d){try{if(navigator.onLine===false)return;const K='p
 const rk=k+'|'+id;if(R[rk])return;R[rk]=1;try{localStorage.setItem(K,JSON.stringify(R))}catch(e){}
 function sbPost(t,o){return fetch('https://xfiqxgmlespbsjtixlwp.supabase.co/rest/v1/'+t,{method:'POST',headers:{'apikey':'sb_publishable_UF8zB136KK_fF0F66xqjWQ_dKUuGtof','Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(o),keepalive:true})}const ua=navigator.userAgent||'';const os=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?(/Mobile/.test(ua)?'Android phone':'Android tablet'):/Windows/.test(ua)?'Windows computer':/Mac OS X|Macintosh/.test(ua)?'Mac':/CrOS/.test(ua)?'Chromebook':/Linux/.test(ua)?'Linux computer':'Unknown device';
 sbPost('progo_reports',{app:'Pathophysiology 2 CT4',kind:String(k).slice(0,40),qid:String(id).slice(0,20),question:String(q||'').slice(0,1500),detail:String(d||'').slice(0,1500),device:os}).catch(()=>{})}catch(e){}}
-</script><script src="../sync.js"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{})</script></body></html>
+</script><script>window.PROGO_TWINS=[]</script><script src="../study.js"></script><script src="../sync.js"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{})</script></body></html>

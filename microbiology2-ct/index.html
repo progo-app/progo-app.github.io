@@ -63,7 +63,7 @@ html.dark label.tp.tt{background:#252a33;border-color:#3a4150}html.dark label.tp
 .sel .rad,.right.sel .rad,.wrong.sel .rad,html.dark .sel .rad{background:#1a73e8!important;border-color:#1a73e8!important;border-radius:3px}
 .sel .rad:after,.right.sel .rad:after,.wrong.sel .rad:after,html.dark .sel .rad:after{content:"\2713"!important;color:#fff!important;font-weight:bold}
 .right:not(.sel) .rad:after,.ok:not(.sel) .rad:after{content:""!important}
-html.dark .r2627{background:#1e3350!important;color:#9ec1ff!important}</style></head><body>
+html.dark .r2627{background:#1e3350!important;color:#9ec1ff!important}</style><link rel=stylesheet href="../study.css"></head><body>
 <script>
 function thmApply(){var m='light';try{m=localStorage.getItem('progo_theme')||'light'}catch(e){}
 var ext=document.documentElement.getAttribute('data-theme');
@@ -207,7 +207,7 @@ function fixRefresh(){if(tabNow=='answers')ansRender();
  else if(tabNow=='exam'&&X&&X.done){X.res=X.ids.map((id,i)=>({id,a:X.ans[i],ok:X.ans[i]===Q(id)[2]}));exResults()}
  else if(tabNow=='guide')guideRender()}
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const allIds=l=>D[l].map((_,i)=>l+'_'+i).filter(id=>!isDel(id));
+let allIds=l=>D[l].map((_,i)=>l+'_'+i).filter(id=>!isDel(id));
 /* ===== shared tabs ===== */
 let tabNow='study';
 function tab(t){tabNow=t;LS.set('progo_tab',t);
@@ -230,7 +230,7 @@ function stpRender(){const b=$('#stp');if(sel.value!='CUSTOM'){b.style.display='
 function stpSet(){srsTopics=[...document.querySelectorAll('#stp input:checked')].map(x=>x.value);LS.set('srs_topics',JSON.stringify(srsTopics));const d=$('#stp details');const o=d&&d.open;next();const d2=$('#stp details');if(d2&&o)d2.open=true}
 function stpAll(m){if(gm=='author'){auSel=m==0?[]:AUC.map(x=>x[0]);auSave();return auRefresh()}srsTopics=m==0?[]:m==1?Object.keys(D):mainL();LS.set('srs_topics',JSON.stringify(srsTopics));next();const d=$('#stp details');if(d)d.open=true}
 let cur=null,answered=false,timer=null,sord=[];
-const pool=()=>{const v=sel.value,out=[];if(gm=='author'&&v=='CUSTOM')return auIds();for(const l of Object.keys(D))if(v=='ALL'||v==l||(v=='MAIN'&&!l.startsWith('LX'))||(v=='CUSTOM'&&srsTopics.includes(l)))out.push(...allIds(l));return out};
+let pool=()=>{const v=sel.value,out=[];if(gm=='author'&&v=='CUSTOM')return auIds();for(const l of Object.keys(D))if(v=='ALL'||v==l||(v=='MAIN'&&!l.startsWith('LX'))||(v=='CUSTOM'&&srsTopics.includes(l)))out.push(...allIds(l));return out};
 const fmt=ms=>{const m=Math.round(ms/MIN);if(m<60)return Math.max(1,m)+'m';const h=ms/36e5;if(h<24)return Math.round(h)+'h';const d=ms/DAY;return d<30?Math.round(d)+'d':(d/30).toFixed(1).replace('.0','')+'mo'};
 const base=s=>Object.assign({grad:false,step:0,streak:0,ivl:1,ease:2.5,lapses:0},s||{});
 function quick(s0,ok){const s=base(s0),now=Date.now();
@@ -289,7 +289,7 @@ let exTopics=addL15(J('ex_topics',Object.keys(D).filter(l=>!l.startsWith('LX')))
 function pileOf(l){return allIds(l).filter(id=>!retired(id))}
 let WS=J('progo_ws',{});
 function wsAdd(id,ok){const l=id.split('_')[0],a=WS[l]||(WS[l]=[]);a.push(ok?1:0);if(a.length>30)a.splice(0,a.length-30);LS.set('progo_ws',JSON.stringify(WS))}
-const wsMM=()=>Object.keys(E).filter(id=>E[id].w>0&&D[id.split('_')[0]]&&D[id.split('_')[0]][+id.split('_')[1]]&&!isDel(id)&&!retired(id));
+let wsMM=()=>Object.keys(E).filter(id=>E[id].w>0&&D[id.split('_')[0]]&&D[id.split('_')[0]][+id.split('_')[1]]&&!isDel(id)&&!retired(id));
 function wsHtml(){const r=Object.keys(D).filter(l=>WS[l]&&WS[l].length).map(l=>{const a=WS[l];return{l,n:a.length,p:Math.round(100*a.reduce((s,x)=>s+x,0)/a.length)}}).sort((x,y)=>x.p-y.p||y.n-x.n),mm=wsMM();
  if(!r.length)return `<div class=panel><h3>Weak spots</h3><p class=sub>Answer some questions in Study or Exam and your score for each topic will show here, weakest first.</p></div>`;
  return `<div class=panel><h3>Weak spots</h3><p class=sub>Your score in each topic over your last 30 answers there (Study and Exam), weakest first. <b>Drill</b> starts a 10-question exam on that topic, with the ones you got wrong first.</p>${r.map(o=>`<div class=wsr><span class=wsl>${o.l} – ${esc(T[o.l])}<small>${o.n} answer${o.n>1?'s':''}</small></span><span class=wsb><span style="width:${Math.max(o.p,2)}%" class="${o.p>=60?'ok':'lo'}"></span></span><b class=wsp>${o.p}%</b><button onclick="wsDrill('${o.l}')">Drill</button></div>`).join('')}
@@ -377,7 +377,7 @@ function pgFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
 function pgPaste(){const v=$('#pgcode').value;if(!v.trim())return pgMsg('Paste a code into the box first.');pgApply(v)}
 /* ===== ANSWERS ===== */
 var H={};function hIndex(){for(const l of Object.keys(D))H[l]=D[l].map(q=>(q[0]+' '+q[1].join(' ')+' '+q[3]).toLowerCase())}hIndex();H.__ready=1;
-let showDel=false;
+let showDel=false,skipA=()=>false;
 const alec=$('#alec');alec.innerHTML='<option value=ALL>All lectures</option>'+Object.keys(D).map(l=>`<option value=${l}>${l} – ${T[l]}</option>`).join('');
 const aset=$('#aset');{const v=LS.get('ans_set','ALL');aset.value=['ALL','R','NOTR'].includes(v)?v:'ALL'}
 let aT=null;
@@ -387,7 +387,7 @@ function ansRender(){const terms=$('#asrch').value.trim().toLowerCase().split(/\
  const hl=t=>re?t.split(re).map((p,i)=>i%2?`<mark>${esc(p)}</mark>`:esc(p)).join(''):esc(t);
  let out='',tot=0;
  for(const l of Object.keys(D)){if(alec.value!='ALL'&&alec.value!=l)continue;let rows='',n=0;
-  D[l].forEach((q,i)=>{const id=l+'_'+i;if(isDel(id)!=showDel)return;if(!showDel&&aset.value!='ALL'){const r=(AUM[id]||'').includes('R');if((aset.value=='R')!=r)return}if(terms.length&&!terms.every(t=>H[l][i].includes(t)))return;n++;
+  D[l].forEach((q,i)=>{const id=l+'_'+i;if(isDel(id)!=showDel||skipA(id))return;if(!showDel&&aset.value!='ALL'){const r=(AUM[id]||'').includes('R');if((aset.value=='R')!=r)return}if(terms.length&&!terms.every(t=>H[l][i].includes(t)))return;n++;
    if(showDel){rows+=`<div class="panel deleted"><div class=qh><span class=num>${i+1}.</span><span>${hl(q[0])}</span></div><p class=sub style="margin:6px 0">Deleted by you: ${esc(DEL[id].why||'')}</p><button onclick="delRestore('${id}')">Restore this question</button></div>`;return}
    rows+=`<div class=panel><div class=qh><span class=num>${i+1}.</span><span>${hl(q[0])}${(AUM[id]||'').includes('R')?' <span class="r2627" style="font-size:11px;background:#e8f0fe;color:#1a56b8;border-radius:3px;padding:1px 6px;white-space:nowrap">2026/27 practice paper</span>':''}${fixBadge(l+'_'+i)}</span></div><div class=opts>${q[1].map((o,j)=>`<div class="opt${j==q[2]?' right sel':''}"><span class=rad></span><span>${hl(o)}</span></div>`).join('')}</div>${q[3]?`<div class=why>${hl(q[3])}</div>`:''}${fixLink(l+'_'+i)}</div>`});
   if(n){tot+=n;out+=`<div class=sec>${l} &nbsp; ${esc(T[l])} <span style="float:right;font-weight:normal">${n}</span></div>${rows}`}}
@@ -397,10 +397,10 @@ function ansRender(){const terms=$('#asrch').value.trim().toLowerCase().split(/\
 /* ===== keyboard ===== */
 document.addEventListener('keydown',e=>{if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName))return;if(fixId!==null){if(e.key=='Escape')fixClose();return}
  if(tabNow=='study'){
-  if(!answered&&/^[1-5]$/.test(e.key))pick(+e.key-1);
+  if(!answered&&/^[1-5]$/.test(e.key)){if(+e.key<=sord.length)pick(sord[+e.key-1])}
   else if(answered&&mode=='anki'){if(/^[1-4]$/.test(e.key))rate(+e.key-1);else if(e.key=='Enter'||e.key==' '){e.preventDefault();rate(2)}}
   else if(answered&&mode=='quick'&&(e.key=='Enter'||e.key==' ')){e.preventDefault();next()}
- }else if(tabNow=='exam'&&X&&!X.done){if(/^[1-5]$/.test(e.key))exPick(+e.key-1);else if(e.key=='ArrowRight')exGo(X.i+1);else if(e.key=='ArrowLeft')exGo(X.i-1)}});
+ }else if(tabNow=='exam'&&X&&!X.done){if(/^[1-5]$/.test(e.key)){const o=xo(X,X.i);if(+e.key<=o.length)exPick(o[+e.key-1])}else if(e.key=='ArrowRight')exGo(X.i+1);else if(e.key=='ArrowLeft')exGo(X.i-1)}});
 {const t0=LS.get('progo_tab','guide');tab(['guide','study','exam','answers'].includes(t0)?t0:'guide')}</script><script>
 {const K='microbiology2single:firstopen_sent';function sbPost(t,o){return fetch('https://xfiqxgmlespbsjtixlwp.supabase.co/rest/v1/'+t,{method:'POST',headers:{'apikey':'sb_publishable_UF8zB136KK_fF0F66xqjWQ_dKUuGtof','Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(o),keepalive:true})}const ua=navigator.userAgent||'';const os=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?(/Mobile/.test(ua)?'Android phone':'Android tablet'):/Windows/.test(ua)?'Windows computer':/Mac OS X|Macintosh/.test(ua)?'Mac':/CrOS/.test(ua)?'Chromebook':/Linux/.test(ua)?'Linux computer':'Unknown device';
 const br=/Edg\//.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung Internet':/OPR\//.test(ua)?'Opera':/Firefox|FxiOS/.test(ua)?'Firefox':/CriOS|Chrome\//.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'other browser';
@@ -411,4 +411,4 @@ function progoReport(k,id,q,d){try{if(navigator.onLine===false)return;const K='m
 const rk=k+'|'+id;if(R[rk])return;R[rk]=1;try{localStorage.setItem(K,JSON.stringify(R))}catch(e){}
 function sbPost(t,o){return fetch('https://xfiqxgmlespbsjtixlwp.supabase.co/rest/v1/'+t,{method:'POST',headers:{'apikey':'sb_publishable_UF8zB136KK_fF0F66xqjWQ_dKUuGtof','Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(o),keepalive:true})}const ua=navigator.userAgent||'';const os=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?(/Mobile/.test(ua)?'Android phone':'Android tablet'):/Windows/.test(ua)?'Windows computer':/Mac OS X|Macintosh/.test(ua)?'Mac':/CrOS/.test(ua)?'Chromebook':/Linux/.test(ua)?'Linux computer':'Unknown device';
 sbPost('progo_reports',{app:'Microbiology 2',kind:String(k).slice(0,40),qid:String(id).slice(0,20),question:String(q||'').slice(0,1500),detail:String(d||'').slice(0,1500),device:os}).catch(()=>{})}catch(e){}}
-</script><script src="../sync.js"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{})</script></body></html>
+</script><script>window.PROGO_TWINS=[["sk1p72","1idr0ka","6mb6vk"],["1q4meqw","y2tf4k"],["1hznsed","qygg5l"],["din5za","79fdad"],["1wxmxex","1bxrpkg"],["swq8pu","6hncnf"],["1ovfody","7jog0g","1x34vwz"],["1qobj8x","o4cw3z"],["1vm4wzm","19kwckc"],["dzfgpg","iqsnak"],["1jav59b","13g4glz"],["hzuyim","1bf3f9u"],["mmga35","1fg2euo"],["11i2y14","sda69h"],["d91pg7","11wuwtl"],["1c2hke7","guy42b"],["1q4qo2s","1ttc7lt"],["19x1t5z","1mchap8"],["1r9aw54","1ed7xq"],["v4xg3s","1y4ie9k"],["18gntug","1muj70j"],["1lmm7ra","1c233gd"],["s51fkx","1ew0ae7"],["1k3oqjo","x18g1q"],["1v8ihkt","183xot3"],["j20305","1om8ze4"],["1rpauw0","1wc9jpy"],["1h25juy","1sxpo0x"],["1c6c2v0","1aoj63h","ysr6a0","6t5ly1"],["guylmv","1s6e05d","1f1x27a","1ae3g63"],["12dtu1s","1p66wws","1ish88k"],["2kq54w","ffvknc"],["y4jy8l","1usgev6"],["1xsa7dg","168ubxu"],["uvjhl7","hk0fxa"],["1fvohkn","140tz1o"],["1jwda0t","1w9j6mc"],["1lsixgv","cxb5fk"],["1dkfuq3","iegk42"],["1l5i8ly","12esibc"],["1553db","1d2jp2l"],["15hphhh","1cdu3nh"],["1dnvv5o","1wow3qr","1rcbsc1"],["1a8lkbl","15b9mqj"],["lhxd91","i7o7t5"],["j3hw7e","15naxz9"],["19h6v1q","en4k0k"],["7agzph","1f8132e"],["10xl91n","10anahg"],["1969lg1","anq3fu"],["t7yajo","oyb7qa"],["hfjyb0","15q0cp4"],["1idkwcn","f7x8c8"],["13redpp","1a6i3y1"],["xg9oan","bq48ut"],["1nt2jek","1x2onyu","8biqhz"],["18o1cxe","gsp5tj","oq6suq","nkwrpl","1vs5ie0"],["zmlhm5","14iagha"],["o0gops","1cviool"],["x5wwgb","1ffttj7"],["1euucll","ay3dud"],["1a37g90","304q2g"],["1yfip2q","kzwt5z"],["szudpj","szudpj~2"],["1m8gc79","19gdclp"],["1n9kfcq","w3web1","1qfa5x0"],["e6tbp4","awe2i2"],["2gik7b","u3k8l2","g1ier7"],["102xp4o","11fgtil","nu8k1c","7744rv"],["10viegm","d805pt"],["24by7a","1t8sq5y"],["zrh5n9","tzdy21"],["hh5b4b","1ki3o57"],["1ql9vnn","lwonhg"],["vh7s91","1bg1xfg"],["n8sf5k","15x1is1"],["fhdk8t","13pcy7n"],["1ng3dsx","1no8s7m"],["ax178","1gn1yo1"],["651t33","14r5xey"],["zij0z8","13llezh"],["14djc8b","22h57i","1it35fc"],["1paod2s","10pq0d7"],["11c1dfo","r7x5ah"],["m2ktub","16hec7j"],["1d45s1c","1gf08kb"],["g0vq9x","v713ah"],["1yn1jaw","3vrmzi"],["1qaymx7","1viusfy"],["1y08d72","16xe4p8"],["nub593","fsc3bn"],["6yv7ql","1s8xocy"],["1svb479","drd0u2"]]</script><script src="../study.js"></script><script src="../sync.js"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{})</script></body></html>
