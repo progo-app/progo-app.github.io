@@ -82,7 +82,7 @@ const needsSelf=q=>!!(q.pa.length||q.tr||q.draw||(!q.o.length));
 function ctxKey(){return view.m=='study'?'study':view.m=='drill'?'drill':view.m=='paper'?'p:'+P[view.i].band:'ans'}
 function D(){const k=ctxKey();return DR[k]||(DR[k]={a:{},chk:{},mk:{}})}
 function saveD(){store.set('drafts',DR)}
-function A(id){if(view.m=='ans')return{c:Q[id].kc,f:'',p:[],t:[]};const d=D();return d.a[id]||(d.a[id]={c:[],f:'',p:[],t:[]})}
+function A(id){if(view.m=='print')return{c:view.k?Q[id].kc:[],f:'',p:[],t:[]};if(view.m=='ans')return{c:Q[id].kc,f:'',p:[],t:[]};const d=D();return d.a[id]||(d.a[id]={c:[],f:'',p:[],t:[]})}
 function autoScore(q,a){if(!q.o.length)return null;const C=q.kc,U=a.c;if(!C.length)return U.length?0:1;
  const hit=U.filter(x=>C.includes(x)).length,bad=U.filter(x=>!C.includes(x)).length;return hit==C.length&&!bad?1:(hit-bad)/C.length>=.5?.5:0}
 const sScore0=id=>{const q=Q[id],U=A(id).c,K=q.kc;if(!q.o.length)return 0;const hit=U.filter(x=>K.includes(x)).length,bad=U.length-hit;return hit==K.length&&!bad?4:K.length&&(hit-bad)/K.length>=.5?2:0};
@@ -95,16 +95,16 @@ function qScore(id){if(view.m=='study'){const x=sScore(id);return x==null?null:x
  if(needsSelf(q))return self==null?null:self;return au}
 /* ---------- home ---------- */
 function home(){view={m:'home'};bar();
- const rows=P.map((p,i)=>{const b=BEST['p:'+p.band];return `<button class=pl onclick="openPaper(${i})"><span class=n>${i+1}.</span><span class=t><b>${esc(p.band)}</b><small>${esc(p.sub)}</small></span>${b?`<span class="r ${b.pct>=60?'g':'o'}">${b.pct}%</span>`:''}</button>`}).join('');
+ const rows=P.map((p,i)=>{const b=BEST['p:'+p.band];return `<div class=plr><button class=pl onclick="openPaper(${i})"><span class=n>${i+1}.</span><span class=t><b>${esc(p.band)}</b><small>${esc(p.sub)}</small></span>${b?`<span class="r ${b.pct>=60?'g':'o'}">${b.pct}%</span>`:''}</button><button class=pr onclick="printPaper(${i})" aria-label="Print ${esc(p.band)}">Print</button></div>`}).join('');
  $('#app').innerHTML=`<div class=home><h1>${CFG.subject}</h1><p class=h1b>${CFG.nth} credit test – open questions</p><p class=sub>Tap options to circle them and type your answers. Circled options are marked for you, and you mark your written answers against the green key. Made by Omar Elsharkawy.</p>
  <div class=card><h2>Study</h2><p class=sub style="margin:-4px 0 8px">One question at a time. Questions you miss come back, with Quick or Anki. A question that was repeated in several papers is asked once.</p><button class=pri onclick="openStudy()">${D0()?'Continue studying':'Start studying'}</button>${dueNow()}</div>
  <div class=card><h2>Circle drill</h2><p class=sub style="margin:-4px 0 8px">Only the questions where you circle the answer, by topic, with Quick or Anki.</p><button onclick="openDrill()">${DR.drill&&DR.drill.card?'Continue the drill':'Start the drill'}</button></div>
- <div class=card><h2>Practice papers</h2><div class=list>${rows}</div></div>
+ <div class=card><h2>Practice papers</h2><p class=sub style="margin:-4px 0 8px">Fill one in here, or print it with its mark scheme.</p><div class=list>${rows}</div></div>
  <div class="card pg">${M.prog()}</div>
  <div class=card><h2>Case study help</h2><p class=sub style="margin:-4px 0 8px">${CFG.helpText}</p><div class=list><button class=pl onclick="openG('guide')"><span class=n>①</span><span class=t><b>How to solve a case study</b><small>${CFG.guideText}</small></span></button><button class=pl onclick="openG('cards')"><span class=n>②</span><span class=t><b>Reference range flashcards</b><small>${GD.rr.length} cards – tap to flip, missed cards come back</small></span></button><button class=pl onclick="openG('drill')"><span class=n>③</span><span class=t><b>N / ↑ / ↓ drill</b><small>random lab values to mark as normal, high or low</small></span></button></div></div>
  <div class=card><h2>All answers</h2><div class=list><button class=pl onclick="openAns()"><span class=n>⌕</span><span class=t><b>Search all questions and answers</b><small>every question once, with its answer</small></span></button></div></div>
  <div class=card><h2>Good to know</h2><p class=sub style="margin:0">Answer keys were written with AI from the lectures and student notes. No teacher has checked them, so check anything surprising against your lectures.${CFG.note?' '+CFG.note:''} </p><p class=sub style="margin:8px 0 0"><b>Found a mistake?</b> After checking a question, tap <i>✎ Edit question or answer</i> under it to fix the question text, the options or the answer key. Your edits are marked “edited by you”, and you can restore the original from the same menu. The change (the question, what you changed and your device type, nothing else) is also sent anonymously to the author, so the mistake can be fixed for everyone.${Object.keys(ED).length?` You have edited ${Object.keys(ED).length} question${Object.keys(ED).length>1?'s':''}.`:''}</p><p class=sub style="margin:8px 0 0"><b>Study activity.</b> What you answer here and how long you study is saved to help improve PROGO. If you're signed in, it's saved with your account. The first time you open this page on a device, that is counted anonymously.</p><p class=sub style="margin:8px 0 0"><b>Where your progress is saved.</b> On this device, and online too when you're signed in, so you can carry on on any device. As a guest, use the same device and browser each time, and not a private window.</p><p class=sub style="margin:8px 0 0"><b>Works offline.</b> Once you have opened PROGO with a connection, it also opens without one.</p><div class=foot style="margin-top:8px"><button onclick="resetAll()" id=rsa>Reset all progress</button></div></div></div>`;scrollTo(0,0)}
-function thmApply(){let m='light';try{m=localStorage.getItem('progo_theme')||'light'}catch(e){}const dk=m=='dark'||(m=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.classList.toggle('dark',dk);const b=$('#thm');if(b)b.textContent=m=='auto'?'Theme: Auto':m=='dark'?'☾ Dark':'☀ Light'}
+function thmApply(){if(view.m=='print')return;let m='light';try{m=localStorage.getItem('progo_theme')||'light'}catch(e){}const dk=m=='dark'||(m=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.classList.toggle('dark',dk);const b=$('#thm');if(b)b.textContent=m=='auto'?'Theme: Auto':m=='dark'?'☾ Dark':'☀ Light'}
 function thmCycle(){let m='light';try{m=localStorage.getItem('progo_theme')||'light'}catch(e){}m=m==='auto'?'dark':m==='dark'?'light':'auto';try{localStorage.setItem('progo_theme',m)}catch(e){}thmApply()}
 const topicOf=(id,s)=>Q[id].k||s.k;
 
@@ -113,20 +113,20 @@ function resetAll(){const b=$('#rsa');if(!b.dataset.c){b.dataset.c=1;b.textConte
 function openPaper(i){view={m:'paper',i};render()}
 
 function sections(){return P[view.i].s}
-function isChk(id){if(view.m=='ans')return true;const d=D();return view.m=='paper'?!!d.done:!!d.chk[id]}
+function isChk(id){if(view.m=='print')return !!view.k;if(view.m=='ans')return true;const d=D();return view.m=='paper'?!!d.done:!!d.chk[id]}
 function optHtml(q,id,a){const chk=isChk(id);return q.o.map((o,j)=>{const c=a.c.includes(j),k=q.kc.includes(j);let cls='op';
   if(chk){if(k&&c)cls+=' ok cir';else if(k)cls+=' miss';else if(c)cls+=' bad'}else if(c)cls+=' cir';
-  return `<span class="${cls}" ${chk?'':`role=button tabindex=0 onclick="tog('${id}',${j})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();tog('${id}',${j})}"`}>${esc(o)}</span>`}).reduce((acc,s,j,arr)=>{if(!q.ud){acc.push(s);return acc}if(j%2==0)acc.push(`<span style="white-space:nowrap"><b>${esc(q.ud[j/2])}</b> ${s}<span class=sl>/</span>${arr[j+1]}</span>`);return acc},[]).join(q.ud?' <span class=sl>·</span> ':'<span class=sl>/</span>')}
-function inp(id,kind,i,j,val,ph){if(view.m=='ans')return '';const chk=isChk(id);const at=`data-id="${id}" data-k="${kind}" data-i="${i??''}" data-j="${j??''}"`;
+  return `<span class="${cls}" ${chk||view.m=='print'?'':`role=button tabindex=0 onclick="tog('${id}',${j})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();tog('${id}',${j})}"`}>${esc(o)}</span>`}).reduce((acc,s,j,arr)=>{if(!q.ud){acc.push(s);return acc}if(j%2==0)acc.push(`<span style="white-space:nowrap"><b>${esc(q.ud[j/2])}</b> ${s}<span class=sl>/</span>${arr[j+1]}</span>`);return acc},[]).join(q.ud?' <span class=sl>·</span> ':'<span class=sl>/</span>')}
+function inp(id,kind,i,j,val,ph){if(view.m=='print')return view.k?'':`<div class="wl${kind=='f'?' f':kind=='d'?' d':''}"></div>`;if(view.m=='ans')return '';const chk=isChk(id);const at=`data-id="${id}" data-k="${kind}" data-i="${i??''}" data-j="${j??''}"`;
  return kind=='f'||kind=='d'?`<textarea rows=2 ${at} ${chk?'readonly':''} placeholder="${ph||''}" oninput="typ(this)">${esc(val)}</textarea>`:`<input class=c ${at} ${chk?'readonly':''} value="${esc(val)}" oninput="typ(this)">`}
 const key=t=>t?`<span class=key>${esc(t)}</span>`:'';
-function markHtml(id){if(view.m=='ans')return `<div class=mk>${ED[id]?'<span class=edtag>edited by you</span>':''}<button class=edb onclick="edit('${id}')">✎ Edit question or answer</button></div>`;const q=Q[id],d=D(),a=A(id);if(!isChk(id))return '';
+function markHtml(id){if(view.m=='print')return '';if(view.m=='ans')return `<div class=mk>${ED[id]?'<span class=edtag>edited by you</span>':''}<button class=edb onclick="edit('${id}')">✎ Edit question or answer</button></div>`;const q=Q[id],d=D(),a=A(id);if(!isChk(id))return '';
  const au=autoScore(q,a);let h='<div class=mk>';
  if(q.o.length)h+=`<span class=auto>Circled: ${au==1?'all right':au==0?'0 points':'half'}${needsSelf(q)?' ·':''}</span>`;
  if(view.m=='study'){const x=Math.round(sScore0(id)*2)/2;h='<div class=mk>'+(q.o.length?`<span class=auto>Circled: ${nf(x)} of 4</span>`:'');if(needsSelf(q)){const m=d.mk[id];h+=`<span>Your written answer, points out of 4:</span><span class=p4>`+[0,1,2,3,4].map(v=>`<button class="${m===v?'on':''}" aria-pressed=${m===v} onclick="mark('${id}',${v})">${v}</button>`).join('')+'</span>'}if(ED[id])h+='<span class=edtag>edited by you</span>';return h+`<button class=edb onclick="edit('${id}')">✎ Edit question or answer</button></div>`}
  if(needsSelf(q)){const m=d.mk[id];h+=`<span>Your written answer:</span>`+[[1,'✓ Right'],[0.5,'½ Half'],[0,'✗ Wrong']].map(([v,t])=>`<button class="${m===v?'on':''}" onclick="mark('${id}',${v})">${t}</button>`).join('')}
  const s=qScore(id);if(s!=null)h+=`<span class=auto>→ ${s} / 1</span>`;if(ED[id])h+='<span class=edtag>edited by you</span>';h+=`<button class=edb onclick="edit('${id}')">✎ Edit question or answer</button>`;return h+'</div>'}
-function row(id){const q=Q[id],a=A(id),chk=isChk(id);const p=(q.svg||'')+(q.c&&view.m!='paper'?`<span class=ctx>${esc(q.c)}</span>`:'')+boldify(q.p,q.b);
+function row(id){const q=Q[id],a=A(id),chk=isChk(id);const p=(q.svg||'')+(q.c&&!['paper','print'].includes(view.m)?`<span class=ctx>${esc(q.c)}</span>`:'')+boldify(q.p,q.b);
  if(q.tr){const EM=['','...','…','……'];const nc=q.tc.length,pairs=nc>3&&nc%2==0;let ri=0;const tcell=(k,ci)=>{const kv=(q.kt[ri]||[])[k];return kv===undefined?'<td class=nil></td>':`<td>${inp(id,'t',ri,ci,(a.t[ri]||[])[ci]||'')}${chk?key(kv):''}</td>`};
   const tb=`<table class="in${pairs?' pairs':''}">${nc?'<tr class=th>'+q.tc.map(c=>`<th>${esc(c)}</th>`).join('')+'</tr>':''}${q.tr.map((r,i)=>{ri=i;r=r.slice();while(r.length<nc)r.push('');let k=0;return '<tr>'+r.map((c,ci)=>ci>0&&EM.includes((c||'').trim())?tcell(k++,ci):`<td${/^[\s\u200b]*$/.test(c)?' class=nil':''}><b>${esc(c)}</b></td>`).join('')+'</tr>'}).join('')}</table>`;
   return `<tr><td colspan=2>${p}${tb}${markHtml(id)}</td></tr>`}
@@ -135,7 +135,7 @@ function row(id){const q=Q[id],a=A(id),chk=isChk(id);const p=(q.svg||'')+(q.c&&v
  else if(q.o.length)right=`<div style="text-align:center;line-height:2.1">${optHtml(q,id,a)}</div>`+(chk&&q.kf?key(q.kf):'');
  else right=inp(id,q.draw?'d':'f',null,null,a.f,q.draw?'Describe your drawing in words':'')+(chk?key(q.kf):'');
  return `<tr><td class=p>${p}</td><td>${right}${markHtml(id)}</td></tr>`}
-function render(){if(view.m=='ans'){ansList();return}if(view.m=='study'){study();return}if(view.m=='drill'){drill();return}bar();const ps=view.m=='paper'?P[view.i]:null,d=D();const done=view.m=='paper'&&d.done;
+function render(){if(view.m=='print')return printPaper(view.i);if(view.m=='ans'){ansList();return}if(view.m=='study'){study();return}if(view.m=='drill'){drill();return}bar();const ps=view.m=='paper'?P[view.i]:null,d=D();const done=view.m=='paper'&&d.done;
  const band=view.m=='paper'?`<div class="band ${done?'key':'blank'}"><b>${done?'ANSWER KEY':'PRACTICE PAPER'} · ${esc(ps.band)}</b> – ${esc(ps.sub)}</div>`:'';
  const hdr=`<div class=hdr><div class=cap>Fill in with <b>CAPITAL LETTERS!</b></div><div class=mid>${CFG.subject}<br><span class=t>${CFG.nth} credit test</span><br>Open questions – <b><i>General Medicine</i></b></div><div class=ver>${esc(ps.ver)}</div></div>
  <div class=ngd><span>Name: ……………………………</span><span>Group: …………</span><span>Date: ${new Date().toLocaleDateString()}</span></div>`;
@@ -143,11 +143,11 @@ function render(){if(view.m=='ans'){ansList();return}if(view.m=='study'){study()
   return `<div class=sec><span>${s.ins?`<b>${esc(s.no)}. Case study:</b> ${esc(s.ins)}`:`<b>${esc(s.no)}. ${esc(s.t)}.</b> Fill in the answer … or circle the correct answer (Several can be correct).`}</span><span class=bx>${bx}</span></div><table class="q${done?' ro':''}"><tbody>${s.q.map(row).join('')}</tbody></table>`}).join('');
 
  let foot='';
- if(view.m=='paper'){foot=done?`<div class=res id=res></div><div class=foot><button onclick="redo()">Do this paper again</button><button onclick="home()">All papers</button></div>`:`<div class=foot><button class=pri onclick="finish()">Finish and check paper</button><button onclick="clearD()" id=clr>Clear my answers</button><button onclick="home()">Back</button></div>`}
+ if(view.m=='paper'){foot=done?`<div class=res id=res></div><div class=foot><button onclick="redo()">Do this paper again</button><button onclick="printPaper(${view.i})">Print</button><button onclick="home()">All papers</button></div>`:`<div class=foot><button class=pri onclick="finish()">Finish and check paper</button><button onclick="clearD()" id=clr>Clear my answers</button><button onclick="printPaper(${view.i})">Print</button><button onclick="home()">Back</button></div>`}
 
  $('#app').innerHTML=`<div class=paper>${band}${hdr}${secs}${foot}<p class=note>Made by Omar Elsharkawy · answer keys written with AI, no teacher has checked them, so check anything surprising against your lectures.</p></div>`;
  if(done)resUpd();scoreBar()}
-function bar(){$('#bs').innerHTML=view.m=='home'?'':view.m=='g'||view.m=='ans'||view.m=='study'||view.m=='drill'?`<button onclick="home()">Home</button>`:`<span class=score id=sc></span> <button onclick="home()">Home</button>`}
+function bar(){thmApply();$('#bs').innerHTML=view.m=='home'?'':['g','ans','study','drill','print'].includes(view.m)?`<button onclick="home()">Home</button>`:`<span class=score id=sc></span> <button onclick="home()">Home</button>`}
 function totals(){const ids=sections().flatMap(s=>s.q);const sc=ids.map(qScore);const got=sc.filter(x=>x!=null);return {n:ids.length,marked:got.length,pts:got.reduce((a,b)=>a+b,0),pending:ids.filter((id,i)=>isChk(id)&&sc[i]==null).length}}
 function scoreBar(){const e=$('#sc');if(!e)return;const t=totals();e.style.display=t.marked||t.pending?'':'none';e.textContent=`${t.pts.toFixed(1).replace('.0','')} / ${t.n}${t.pending?` · ${t.pending} to self-mark`:''}`}
 function resUpd(){const t=totals(),pct=Math.round(100*t.pts/t.n),e=$('#res');if(!e)return;
@@ -176,6 +176,11 @@ function mark(id,v){const d=D();d.mk[id]=v;saveD();hist(id);const y=scrollY;rend
 
 const missed=()=>{const m=new Set;for(const s of sections())for(const i0 of s.q){const x=qScore(i0);if(x!=null&&x<.75)m.add(CO[(DATA.DUP||{})[i0]||i0])}return[...m]};
 function practise(){const l=missed();l.forEach((c,j)=>M.set(c,Object.assign({ivl:1,ease:2.5,lapses:0},M.get()[c],{grad:false,step:0,due:j})));store.set('st',TK.filter(k=>SO().includes(k)||l.some(c=>C[c].t==k)));const d=D0();if(d&&(d.show||blankCard(d))){delete DR.study}openStudy()}
+function printPaper(i){view={m:'print',i,k:0};bar();document.documentElement.classList.remove('dark');const ps=P[i];
+ const hdr=k=>`<div class=hdr>${k?'<div class=cap><b>MARK SCHEME</b></div>':'<div class=cap>Fill in with <b>CAPITAL LETTERS!</b></div>'}<div class=mid>${CFG.subject}<br><span class=t>${CFG.nth} credit test</span><br>Open questions – <b><i>General Medicine</i></b></div><div class=ver>${esc(ps.ver)}</div></div>`;
+ const secs=k=>{view.k=k;return ps.s.map(s=>`<div class=ps><div class=sec><span>${s.ins?`<b>${esc(s.no)}. Case study:</b> ${esc(s.ins)}`:`<b>${esc(s.no)}. ${esc(s.t)}.</b> Fill in the answer … or circle the correct answer (Several can be correct).`}</span><span class=bx></span></div><table class="q ro"><tbody>${s.q.map(row).join('')}</tbody></table></div>`).join('')};
+ $('#app').innerHTML=`<div class="np act"><button class=pri id=pg>Print</button><button id=pb>Back</button><label class=pm><input type=checkbox id=pk checked> With mark scheme</label></div><p class="np s">${window.self!==window.top?'Printing is blocked inside this preview. It works on the site.':'A4 paper. The mark scheme starts on a new page. To keep a copy, choose “Save as PDF”.'}</p><div class="paper prt">${hdr(0)}<div class=ngd><span>Name: ……………………………</span><span>Group: …………</span><span>Date: ……………</span></div>${secs(0)}</div><div class="paper prt pkey" id=pkey>${hdr(1)}<p class=note>Answers written with AI, no teacher has checked them.</p>${secs(1)}</div>`;
+ view.k=0;$('#pg').onclick=()=>window.print();$('#pb').onclick=()=>home();$('#pk').onchange=e=>{$('#pkey').hidden=!e.target.checked};scrollTo(0,0)}
 function finish(){const d=D();d.done=true;saveD();sections().forEach(s=>s.q.forEach(hist));render();const r=$('#res');if(r)r.scrollIntoView({block:'center'});scrollTo(0,0)}
 function redo(){delete DR[ctxKey()];saveD();render();scrollTo(0,0)}
 
@@ -303,7 +308,7 @@ function drNext(){newDrill();$('#gb').innerHTML=drillHtml()}
 function fcRestart(){FC=null;openG('cards')}
 function drAns(x){DRL.ans=x;DRL.n++;if(x==DRL.cur.c)DRL.ok++;$('#gb').innerHTML=drillHtml()}
 function clearD(){const b=$('#clr');if(!b.dataset.c){b.dataset.c=1;b.textContent='Tap again to clear';setTimeout(()=>{if(b){delete b.dataset.c;b.textContent='Clear my answers'}},3000);return}redo()}
-Object.assign(window,{openDrill,drillTopic,studyTopic,practise,openStudy,openAns,ansList,thmCycle,drNext,fcRestart,openG,fcFlip,fcAns,newDrill,drillHtml,drAns,edit,edAdd,closeEd,saveEdit,restoreEdit,openPaper,home,tog,typ,mark,finish,redo,clearD,resetAll,store});
+Object.assign(window,{printPaper,openDrill,drillTopic,studyTopic,practise,openStudy,openAns,ansList,thmCycle,drNext,fcRestart,openG,fcFlip,fcAns,newDrill,drillHtml,drAns,edit,edAdd,closeEd,saveEdit,restoreEdit,openPaper,home,tog,typ,mark,finish,redo,clearD,resetAll,store});
 Object.defineProperty(window,'view',{get:()=>view});
 thmApply();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',thmApply);
 home();

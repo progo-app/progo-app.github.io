@@ -123,3 +123,10 @@ html.dark .tabs button{background:#1d2128;color:#8fd694}html.dark .tabs button.o
 .sr-prog small{display:block;color:var(--mut);font-size:13px}.sr-prog .sr-est,.sr-prog .sr-wk{display:grid;grid-template-columns:1fr minmax(70px,170px) 52px;gap:12px;align-items:center;padding:7px 0}.sr-prog.x .sr-wk{grid-template-columns:1fr minmax(60px,150px) 48px auto}.sr-prog .sr-est{border-bottom:1px solid var(--line);padding:0 0 12px;margin-bottom:6px;font-weight:700}.sr-est small{font-weight:400}.sr-est strong{text-align:right;font-size:18px;white-space:nowrap}.sr-est>span:only-child{grid-column:1/-1}
 .sr-prog .sr-pb{position:relative;display:block;height:9px;border-radius:5px;background:var(--line);overflow:visible}.sr-prog .sr-pb u{display:block;height:100%;border-radius:5px;background:#c0453f}.sr-prog .sr-pb.ok u{background:#3c8a46}.sr-prog .sr-pb.na u{background:#3d6fb5}.sr-pb>b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
 @media(max-width:480px){.sr-sts{margin-left:0;flex-basis:100%}.sr-rate{gap:6px}.sr-b i{font-size:11px}.sr-prog .sr-est,.sr-prog .sr-wk{grid-template-columns:1fr 72px 46px;gap:8px}.sr-prog.x .sr-wk{grid-template-columns:1fr 44px 44px auto}}
+
+/* printing */
+.plr{display:flex;gap:6px}.plr .pl{flex:1}.plr .pr{flex:none;font-size:14px;color:#455a64}html.dark .plr .pr{color:#b9c2cf}
+.pm{display:flex;gap:8px;align-items:center;min-height:40px}.pm input{width:18px;height:18px}.np.s{font-size:13.5px;color:#607d8b;margin:0 0 12px}
+.wl{min-height:22px}.wl.f{min-height:46px}.wl.d{min-height:150px}.prt+.prt{margin-top:18px}.prt table.in{table-layout:fixed}.prt table.in .wl{min-height:26px}.prt .op{cursor:default}
+@page{size:A4;margin:11mm 12mm}
+@media print{.prt td>div{line-height:1.75!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{background:#fff!important}.bar,.np,.foot{display:none!important}body>*:not(.wrap){display:none!important}.wrap{max-width:none;margin:0;padding:0}.paper{box-shadow:none;padding:0;font-size:10.5pt}.prt+.prt{margin:0;break-before:page}table.q tr{break-inside:avoid}.sec{break-after:avoid;break-inside:avoid}}
