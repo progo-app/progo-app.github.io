@@ -2,30 +2,30 @@
    Each entry: d = date added, f = subject folder, t = 'new' | 'updated', n = short note.
    Year and subject come from where the link sits on the hub, so entries never need them. */
 var PROGO_UPDATES=[
- {d:'2026-12-23',f:'psychology-final',t:'new',n:'new subject: 116 questions from past papers, sorted by the official week-by-week topics'},
- {d:'2026-12-23',f:'pathoanatomy2-ct1',t:'new',n:'453 questions from past papers, sorted by the official week-by-week topics'},
- {d:'2026-12-23',f:'pathoanatomy2-ct2',t:'new',n:'264 questions from past papers, sorted by the official week-by-week topics'},
- {d:'2026-12-23',f:'microbiology1-ct',t:'new',n:'288 questions from the 2020-2026 papers, sorted by the official week-by-week topics'},
- {d:'2026-12-23',f:'epidemiology-final',t:'new',n:'new subject: 334 questions from past papers, sorted by the official week-by-week topics'},
- {d:'2026-12-23',f:'internal2-ct',t:'new',n:'281 questions from 12 past tests, sorted by the official week-by-week topics'},
- {d:'2026-12-23',f:'hygiene',t:'new',n:'new subject: 178 questions from past papers, sorted by the official week-by-week topics'},
+ {d:'2026-12-23',f:'psychology-final',t:'new',n:'new subject: 116 practice questions, sorted by the official week-by-week topics'},
+ {d:'2026-12-23',f:'pathoanatomy2-ct1',t:'new',n:'453 practice questions, sorted by the official week-by-week topics'},
+ {d:'2026-12-23',f:'pathoanatomy2-ct2',t:'new',n:'264 practice questions, sorted by the official week-by-week topics'},
+ {d:'2026-12-23',f:'microbiology1-ct',t:'new',n:'288 practice questions, sorted by the official week-by-week topics'},
+ {d:'2026-12-23',f:'epidemiology-final',t:'new',n:'new subject: 334 practice questions, sorted by the official week-by-week topics'},
+ {d:'2026-12-23',f:'internal2-ct',t:'new',n:'281 practice questions, sorted by the official week-by-week topics'},
+ {d:'2026-12-23',f:'hygiene',t:'new',n:'new subject: 178 practice questions, sorted by the official week-by-week topics'},
  {d:'2026-12-23',f:'nursingcare2-final',t:'new',n:'new subject: 212 questions, 12 with pictures, covering Nursing Care 1 and 2 by the official topics'},
- {d:'2026-12-23',f:'internal1-ct',t:'new',n:'60 questions from past credit tests'},
+ {d:'2026-12-23',f:'internal1-ct',t:'new',n:'60 practice questions'},
  {d:'2026-12-22',f:'physiology2-ct1',t:'new',n:'250 questions, sorted by the official week-by-week topics'},
  {d:'2026-12-22',f:'physiology2-ct2',t:'new',n:'135 questions, sorted by the official week-by-week topics'},
  {d:'2026-12-22',f:'physiology2-ct3',t:'new',n:'277 questions, sorted by the official week-by-week topics'},
- {d:'2026-12-13',f:'social-medicine',t:'new',n:'new subject: 187 questions from past Forms tests and the question list'},
- {d:'2026-12-13',f:'medical-ethics',t:'updated',n:'+332 questions: the full question database and the 2026/27 Forms test'},
- {d:'2026-12-12',f:'anatomy-ct3-pin',t:'new',n:'pin test practice: 726 cards from Dr Vecanová\'s dissection videos'},
- {d:'2026-12-12',f:'neurology1-ct',t:'new',n:'new subject: 809 questions from past credit papers'},
- {d:'2026-12-12',f:'medical-chemistry-ct3',t:'new',n:'new subject: 23 questions from the real December 2026 credit test 3'},
- {d:'2026-12-11',f:'medical-ethics',t:'new',n:'new subject: 29 questions from the 2025/26 test, in the Microsoft Forms style'},
+ {d:'2026-12-13',f:'social-medicine',t:'new',n:'new subject: 187 practice questions'},
+ {d:'2026-12-13',f:'medical-ethics',t:'updated',n:'+332 questions, including new ones'},
+ {d:'2026-12-12',f:'anatomy-ct3-pin',t:'new',n:'pin test practice: 726 cards from Dr J.V.\'s dissection videos'},
+ {d:'2026-12-12',f:'neurology1-ct',t:'new',n:'new subject: 809 practice questions'},
+ {d:'2026-12-12',f:'medical-chemistry-ct3',t:'new',n:'new subject: 23 new questions for credit test 3'},
+ {d:'2026-12-11',f:'medical-ethics',t:'new',n:'new subject: 29 new questions, in the Microsoft Forms style'},
  {d:'2026-12-10',f:'biology1-ct1',t:'new',n:'434 questions'},
- {d:'2026-12-10',f:'biology1-ct2',t:'updated',n:'+72 questions from this year\'s 2026/27 paper'},
+ {d:'2026-12-10',f:'biology1-ct2',t:'updated',n:'+72 new questions: a 2026/27 practice paper'},
  {d:'2026-12-10',f:'medical-informatics-ct1',t:'new',n:'new subject'},
  {d:'2026-12-10',f:'medical-informatics-ct3',t:'new',n:'statistics, with histogram questions'},
  {d:'2026-12-09',f:'pathophysiology1-ct1',t:'new',n:'181 questions'},
- {d:'2026-12-09',f:'microbiology2-ct',t:'updated',n:'rebuilt from all past papers: 824 questions, 4 options each'}
+ {d:'2026-12-09',f:'microbiology2-ct',t:'updated',n:'rebuilt: 824 questions, 4 options each'}
 ];
 (function(){
 var SHOW_DAYS=14,KEEP_DAYS=60,MIN_DAYS=2;

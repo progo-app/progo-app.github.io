@@ -1,4 +1,4 @@
-/* PROGO "Want to support PROGO?" button: feedback & ideas, send past papers, buy me a coffee.
+/* PROGO "Want to support PROGO?" button: feedback & ideas, send questions, buy me a coffee.
    Adds the button at the bottom of the hub (or wherever an element with id="progo-support" sits). */
 (function(){
 var MOCK=!!window.PROGO_SUPPORT_MOCK;
@@ -40,23 +40,23 @@ function build(){
  ov=document.createElement('div');ov.id='sp-ov';ov.className='sp-hide';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
  var opts=SUBJECTS.map(function(x){return '<option>'+esc(x)+'</option>'}).join('');
  ov.innerHTML='<div id=sp-card><div id=sp-head><div id=sp-logo>R</div><div><div class=t>Support PROGO</div><div class=s>Free practice exams, made better by students</div></div><button id=sp-x aria-label=Close>✕</button></div>'+
- '<div id=sp-tabs><button data-t=fb>💬 Feedback</button><button data-t=pp>📄 Past papers</button><button data-t=cf>☕ Coffee</button></div>'+
+ '<div id=sp-tabs><button data-t=fb>💬 Feedback</button><button data-t=pp>📄 Send questions</button><button data-t=cf>☕ Coffee</button></div>'+
  // feedback
  '<div class=sp-b id=sp-fb><p>Got an idea for a feature, found something broken, or just want to say something? It comes straight to me.</p>'+
  '<label for=sp-fk>What is it about?</label><select id=sp-fk><option>Feature idea</option><option>Something isn\'t working</option><option>New subject request</option><option>Other</option></select>'+
  '<label for=sp-ft>Your message</label><textarea id=sp-ft maxlength=1500 placeholder="Write as much as you like…"></textarea>'+
  '<label for=sp-fc>Contact (optional)</label><input type=text id=sp-fc maxlength=100 placeholder="WhatsApp, Instagram or email, if you want a reply">'+
  '<button class=sp-btn id=sp-fs>Send</button><div class=sp-msg id=sp-fm></div></div>'+
- // past papers
- '<div class="sp-b sp-hide" id=sp-pp><p>Have past papers, recalls or question lists? Send them and I\'ll turn them into a PROGO for everyone.</p>'+
- '<div class=sp-warn><b>Please only send:</b><br>• <b>Multiple-choice exams</b> (credit tests or exams where you pick answers)<br>• <b>Real questions</b> from actual papers or recalls, <b>not AI-generated</b> ones</div>'+
+ // send questions
+ '<div class="sp-b sp-hide" id=sp-pp><p>Have practice questions or question lists? Send them and I\'ll turn them into a PROGO for everyone.</p>'+
+ '<div class=sp-warn><b>Please only send:</b><br>• <b>Multiple-choice questions</b> (the kind where you pick answers)<br>• Questions that are <b>not AI-generated</b></div>'+
  '<label for=sp-ps>Subject</label><select id=sp-ps><option value="">Choose…</option>'+opts+'<option value=other>Other…</option></select>'+
  '<input type=text id=sp-po class=sp-hide maxlength=60 placeholder="Which subject?" style="margin-top:6px">'+
- '<label for=sp-pt>Which test? (optional)</label><input type=text id=sp-pt maxlength=80 placeholder="e.g. Credit test 2, final exam, 2025 retake">'+
+ '<label for=sp-pt>Which test? (optional)</label><input type=text id=sp-pt maxlength=80 placeholder="e.g. Credit test 2 or final exam">'+
  '<label>Files</label><div class=sp-drop id=sp-pd tabindex=0>Tap to choose files, or drop them here<br><span class=sp-small>PDF, photos, Word or PowerPoint · up to '+MAX_FILES+' files, '+MAX_MB+' MB each</span></div>'+
  '<input type=file id=sp-pf multiple accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.webp,.doc,.docx,.ppt,.pptx,.txt,image/*" class=sp-hide><ul class=sp-files id=sp-pl></ul>'+
  '<label for=sp-pn>Anything I should know? (optional)</label><input type=text id=sp-pn maxlength=300 placeholder="e.g. answers are highlighted in yellow">'+
- '<button class=sp-btn id=sp-pu disabled>Send papers</button><div class="sp-bar sp-hide" id=sp-pb><i></i></div><div class=sp-msg id=sp-pm></div></div>'+
+ '<button class=sp-btn id=sp-pu disabled>Send questions</button><div class="sp-bar sp-hide" id=sp-pb><i></i></div><div class=sp-msg id=sp-pm></div></div>'+
  // coffee
  '<div class="sp-b sp-hide" id=sp-cf><p>PROGO is free and will stay free. If it helped you pass something, you can buy me a coffee. It keeps me building new subjects. ☕</p>'+
  '<a class="sp-btn sp-coffee" href="'+COFFEE+'" target=_blank rel=noopener>☕ Buy me a coffee</a><p class=sp-small style="margin-top:10px;text-align:center">Opens Buy Me a Coffee in a new tab.</p></div>'+
@@ -76,7 +76,7 @@ function build(){
   if(!ok){$('sp-fm').textContent='Could not send. Check your connection and try again.';return}
   done('sp-fb','💬','Thanks! Your message is on its way to me.')};
 
- // past papers
+ // send questions
  $('sp-ps').onchange=function(){$('sp-po').classList.toggle('sp-hide',this.value!=='other');checkPP()};$('sp-po').oninput=checkPP;
  var drop=$('sp-pd'),pick=$('sp-pf');
  drop.onclick=function(){pick.click()};drop.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick.click()}};
@@ -103,7 +103,7 @@ async function upload(){
  var id=Date.now().toString(36)+Math.random().toString(36).slice(2,7),sent=[],total=files.reduce(function(a,f){return a+f.size},0),doneB=0;
  for(var i=0;i<files.length;i++){var f=files[i],path=id+'/'+(i+1)+'-'+f.name.replace(/[^\w.\-]+/g,'_').slice(-80);
   var ok=await put(path,f,function(p){bar.firstChild.style.width=Math.round((doneB+p*f.size)/total*100)+'%'});
-  if(!ok){m.textContent='Upload stopped at "'+f.name+'". Check your connection and try again.';btn.disabled=false;btn.textContent='Send papers';return}
+  if(!ok){m.textContent='Upload stopped at "'+f.name+'". Check your connection and try again.';btn.disabled=false;btn.textContent='Send questions';return}
   doneB+=f.size;sent.push(path)}
  await send('progo_papers',{subject:subj(),test:$('sp-pt').value.trim()||null,note:$('sp-pn').value.trim()||null,files:sent,file_count:sent.length,username:user()||null});
  files=[];done('sp-pp','📄','Thanks! Your '+(sent.length>1?sent.length+' files are':'file is')+' with me now. I\'ll add '+(sent.length>1?'them':'it')+' to PROGO as soon as I can.')}
