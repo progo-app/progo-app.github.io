@@ -14,6 +14,10 @@ function mine(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStora
 function ser(o){var r={};Object.keys(o||{}).sort().forEach(function(k){r[k]=o[k]});return JSON.stringify(r)}
 function hash(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+'.'+t.length}
 function apply(o){for(var k in o){if(/^[a-z0-9]+:/.test(k)&&!SKIP.test(k)&&typeof o[k]==='string')s(k,o[k])}}
+/* What a page writes just by being opened is not progress. core() leaves it out, so opening a test on one device never beats newer progress from another. */
+function core(o){var r={};Object.keys(o||{}).forEach(function(k){var v=o[k];if(/:(progo_layout|v|au_r|au_g)$/.test(k)||v===''||v==='{}'||v==='[]'||v==='null'||v==='""')return;
+ if(/:study$/.test(k)&&/"a":\{\}/.test(v)&&!/"m":[^n]/.test(v))return;r[k]=v});return r}
+function sig(o){return hash(ser(core(o)))}
 function getMeta(){try{return JSON.parse(g(K.meta)||'{}')||{}}catch(e){return{}}}
 function setMeta(m){s(K.meta,JSON.stringify(m))}
 function b64(u){var t='';for(var i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t)}
@@ -42,10 +46,10 @@ async function merge(u,p,items){
  var now=mine();
  var upOk=true;
  if(up.length){var r=await rpc('progo_sync_save_many',{u:u,p:p,items:await itemsFor(now,up)});if(!r.ok&&!r.net)return r;upOk=!!r.ok}
- Object.keys(now).forEach(function(a){meta[a]=meta[a]||{};if(upOk||up.indexOf(a)<0)meta[a].h=hash(ser(now[a]))});
+ Object.keys(now).forEach(function(a){meta[a]=meta[a]||{};if(upOk||up.indexOf(a)<0){meta[a].h=hash(ser(now[a]));meta[a].s=sig(now[a])}});
  setMeta(meta);return{ok:true,changed:changed}}
 
-function remember(u,p){s(K.user,u);s(K.pin,p);s(K.acct,'user')}
+function remember(u,p){pulled=true;s(K.user,u);s(K.pin,p);s(K.acct,'user')}
 
 async function doSignIn(u,p){
  var r=await rpc('progo_sync_load_all',{u:u,p:p});if(!r.ok)return r;
@@ -58,39 +62,44 @@ async function doSignUp(u,p){
  var loc=mine(),apps=Object.keys(loc);
  var c=await rpc('progo_sync_save_many',{u:u,p:p,items:await itemsFor(loc,apps)});
  if(!c.ok)return wrongPin(c.msg)?{ok:false,msg:'That username is taken. Try another.'}:c;
- var meta={};apps.forEach(function(a){meta[a]={h:hash(ser(loc[a]))}});setMeta(meta);remember(u,p);return{ok:true,created:1}}
+ var meta={};apps.forEach(function(a){meta[a]={h:hash(ser(loc[a])),s:sig(loc[a])}});setMeta(meta);remember(u,p);return{ok:true,created:1}}
 
 /* ---------- automatic saving while signed in ---------- */
-var busy=false,lastMsg='';
+var busy=false,lastMsg='',pulled=false;
 function status(t){lastMsg=t;var e=document.querySelectorAll('.pgx-status');for(var i=0;i<e.length;i++)e[i].textContent=t}
 function lostPin(){s(K.acct,'');rm(K.pin);refreshPanels();openPopup('signin','Your username or PIN was changed. Sign in again.')}
 async function push(keep){
- if(!signedIn()||busy)return;busy=true;
- try{var loc=mine(),meta=getMeta(),apps=Object.keys(loc).filter(function(a){return !meta[a]||meta[a].h!==hash(ser(loc[a]))});
+ if(!signedIn()||busy)return;
+ if(!pulled){if(!keep)await pull();return}   // never send before seeing what is online
+ busy=true;
+ try{var loc=mine(),meta=getMeta(),apps=Object.keys(loc).filter(function(a){var m=meta[a]||{};if(m.h===hash(ser(loc[a])))return false;return m.s?m.s!==sig(loc[a]):!!(m.h||Object.keys(core(loc[a])).length)});
   if(!apps.length)return;
   var r=await rpc('progo_sync_save_many',{u:g(K.user),p:g(K.pin),items:await itemsFor(loc,apps)},keep);
-  if(r.ok){apps.forEach(function(a){meta[a]=meta[a]||{};meta[a].h=hash(ser(loc[a]))});setMeta(meta);status('All progress saved online.')}
+  if(r.ok){apps.forEach(function(a){meta[a]=meta[a]||{};meta[a].h=hash(ser(loc[a]));meta[a].s=sig(loc[a])});setMeta(meta);status('All progress saved online.')}
   else if(wrongPin(r.msg))lostPin();
   else status('Not saved yet (no connection). It will retry automatically.')}
  finally{busy=false}}
 async function pull(){
  if(!signedIn())return;
  var r=await rpc('progo_sync_load_all',{u:g(K.user),p:g(K.pin)});
- if(!r.ok){if(wrongPin(r.msg))lostPin();return}
+ if(!r.ok){if(wrongPin(r.msg))lostPin();else status('Not saved yet (no connection). It will retry automatically.');return}
+ pulled=true;
  var loc=mine(),meta=getMeta(),applied=[];
+ Object.keys(loc).forEach(function(a){var m=meta[a];if(m&&m.h&&!m.s&&m.h===hash(ser(loc[a])))m.s=sig(loc[a])});
  for(var i=0;i<(r.items||[]).length;i++){var it=r.items[i],m=meta[it.app]||(meta[it.app]={});
   if(m.at===it.at)continue;
   var data;try{data=JSON.parse(await unzip(it.data))}catch(e){continue}
   var h=hash(ser(data)),lh=loc[it.app]?hash(ser(loc[it.app])):null;
-  if(h===lh){m.h=h;m.at=it.at;continue}
-  if(!lh||lh===m.h){apply(data);applied.push(it.app);m.at=it.at}  // changed on another device only: take it
-  else m.at=it.at;                                                // changed here too: keep this device's copy
+  if(h===lh){m.h=h;m.s=sig(data);m.at=it.at;continue}
+  var ls=lh?sig(loc[it.app]):null;if(lh&&ls===sig(data)){m.s=ls;m.at=it.at;continue}
+  if(!lh||lh===m.h||ls===m.s||ser(core(loc[it.app])).length<ser(core(data)).length){apply(data);applied.push(it.app);m.at=it.at}  // changed on another device only, or more progress there: take it
+  else m.at=it.at;                                                // changed here too, with more progress: keep this device's copy
  }
- if(applied.length){var now=mine();applied.forEach(function(a){meta[a].h=hash(ser(now[a]||{}))})}
+ if(applied.length){var now=mine();applied.forEach(function(a){meta[a].h=hash(ser(now[a]||{}));meta[a].s=sig(now[a]||{})})}
  setMeta(meta);
  var last=0;try{last=+sessionStorage.getItem('progo_pull_reload')||0}catch(e){}
  if(applied.length&&Date.now()-last>15000){try{sessionStorage.setItem('progo_pull_reload',Date.now())}catch(e){}location.reload();return}
- push()}
+ return push()}
 
 /* ---------- popup ---------- */
 var CSS='#pgx-ov{position:fixed;inset:0;background:rgba(10,20,35,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2147483000;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4}'+
