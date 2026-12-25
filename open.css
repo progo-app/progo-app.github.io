@@ -111,6 +111,8 @@ html.dark .tabs button{background:#1d2128;color:#8fd694}html.dark .tabs button.o
 #ch label{display:flex;gap:8px;align-items:center;min-height:36px}#ch input{width:18px;height:18px;flex:none}#ch i{margin-left:auto;color:var(--mut);font-style:normal}
 .act{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.stu .paper{padding-top:8px;margin-top:6px}.stu .sec{margin-top:4px}.sr-b{padding:8px 4px}.sr-b.r0{background:#b93632!important}.sr-b.r1{background:#96590a!important}.sr-b.r2{background:#2f7538!important}.sr-b.r3{background:#295f99!important}.sr-b,html.dark .sr-b{color:#fff}
 @media(max-width:600px){.gd table.g th:first-child{width:36%}}
+.stu h1{font-size:24px;margin:8px 0}.ctop{display:flex;align-items:center;gap:10px;margin:4px 0 8px}.ctop span{margin-left:auto;font-size:13.5px;color:var(--mut)}.cb{display:block;height:7px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.cb u{display:block;height:100%;background:#3c8a46}
+.tb1{padding:4px 10px;min-height:36px;font-size:14px}#ch .ool{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}#un{margin-left:14px}.due{display:inline-block;margin-left:10px;font-size:14px;color:var(--mut)}.kb{display:none}@media(hover:hover) and (min-width:700px){.stu .kb{display:block}}
 .p4{display:flex;gap:6px}.p4 button{min-width:42px;min-height:40px;padding:4px;font-weight:700}
 /* Quick, Anki and progress (srs.js) */
 .sr-md{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 4px}.sr-seg{display:flex;width:190px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.sr-seg button{flex:1;border:0;border-radius:0}.sr-seg button[aria-pressed=true]{background:var(--ui);color:#fff;font-weight:700}html.dark .sr-seg button[aria-pressed=true]{background:#3558b8}

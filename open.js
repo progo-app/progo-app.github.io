@@ -5,7 +5,8 @@
    o: S store, H() latest scores {id:{p: share 0-1}}, esc, nf, T topic names, TK topic keys, topic(id), max(id) points, ids() questions in the current choice,
    all() questions that count in the progress, cur() id on show, score(id) its points, key(id) its mark scheme, guess(id,a), keep(m,id) a typed score or null,
    pass % or null, need questions before the estimate, weight 1 = topics count by their points, est() own estimate, unit 'question', btn(topic) extra button,
-   grid steps in one point (4 = quarters), tn what topics are called */
+   grid steps in one point (4 = quarters), tn what topics are called,
+   rank() optional: null or id => number, new questions with the highest number come first */
 window.PROGO_SRS=o=>{
 const MIN=6e4,DAY=864e5,OK=.75,{S,esc,nf}=o,$=s=>document.querySelector(s),RN=['Again','Hard','Good','Easy'],u=o.unit||'question';
 const base=s=>Object.assign({grad:false,step:0,ivl:1,ease:2.5,lapses:0},s||{}),mode=()=>S.get('srs_mode','quick'),skipped=new Set;let tm=0;
@@ -23,8 +24,8 @@ const fmt=ms=>{const m=Math.round(ms/MIN);if(m<60)return Math.max(1,m)+' min';co
 let SR=S.get('srs',null);const save=()=>S.set('srs',SR);
 if(!SR){SR={};const H=o.H();for(const i in H)SR[i]=quick(null,H[i].p,H[i].t);save()}
 /* due first, then a new one from the topic with the smallest share seen; skipped ones wait until nothing else is left */
-function pick(not){const now=Date.now(),p=o.ids(),go=c=>{const due=p.filter(i=>c(i)&&SR[i]&&SR[i].due<=now).sort((a,b)=>SR[a].due-SR[b].due);if(due.length)return due[0];
-  const g={};for(const i of p){const t=o.topic(i),x=g[t]=g[t]||[0,0,[]];x[1]++;if(SR[i])x[0]++;else if(c(i))x[2].push(i)}const f=Object.values(g).filter(x=>x[2].length).sort((a,b)=>a[0]/a[1]-b[0]/b[1]||Math.random()-.5)[0];return f&&f[2][Math.floor(Math.random()*f[2].length)]};
+function pick(not){const now=Date.now(),p=o.ids(),rk=o.rank&&o.rank(),go=c=>{const due=p.filter(i=>c(i)&&SR[i]&&SR[i].due<=now).sort((a,b)=>SR[a].due-SR[b].due);if(due.length)return due[0];
+  const g={};for(const i of p){const t=o.topic(i),x=g[t]=g[t]||[0,0,[]];x[1]++;if(SR[i])x[0]++;else if(c(i))x[2].push(i)}if(rk){let m=-1/0;for(const x of Object.values(g))for(const i of x[2])m=Math.max(m,rk(i));for(const x of Object.values(g))x[2]=x[2].filter(i=>rk(i)==m)}const f=Object.values(g).filter(x=>x[2].length).sort((a,b)=>a[0]/a[1]-b[0]/b[1]||Math.random()-.5)[0];return f&&f[2][Math.floor(Math.random()*f[2].length)]};
  return go(i=>i!=not&&!skipped.has(i))||(skipped.clear(),go(i=>i!=not))||go(()=>1)||null}
 function bar(){const n=o.ids(),now=Date.now(),c=f=>n.filter(f).length,md=mode();
  return `<div class=sr-md><div class=sr-seg role=group aria-label="When questions come back"><button data-sm=quick aria-pressed=${md=='quick'}>Quick</button><button data-sm=anki aria-pressed=${md=='anki'}>Anki</button></div><button class=sr-inf id=srh aria-expanded=false aria-label="How Quick and Anki work">?</button><span class=sr-sts><b class=sr-1>New ${c(i=>!SR[i])}</b><b class=sr-2>Learning ${c(i=>SR[i]&&!SR[i].grad)}</b><b class=sr-3>Due ${c(i=>SR[i]&&SR[i].due<=now)}</b><b class=sr-4>Done ${c(i=>SR[i]&&SR[i].grad&&SR[i].due>now)}</b></span></div><p class="s sr-hint" id=srt hidden><b>Quick:</b> three quarters of the points or more is done until tomorrow, less comes back in 6 minutes. <b>Anki:</b> you choose Again, Hard, Good or Easy. Your score only recommends one, and the time on each button shows when the ${u} comes back.</p>`}
@@ -47,7 +48,7 @@ function after(go){const e=$('#after'),id=o.cur();if(!e||!id)return;const pt=o.s
 /* a mark scheme that changed since a test was saved is ticked anew; typed scores stay. h: the saved thing */
 const sig=i=>{let h=7;for(const c of JSON.stringify(o.key(i)))h=Math.imul(h,31)+c.charCodeAt(0)|0;return h};
 function fix(h,i,a,m){const z=sig(i);h.z=h.z||{};if(!m||h.z[i]!==undefined&&h.z[i]!==z){const g=o.guess(i,a),k=m&&o.keep(m,i);if(k!=null)Object.assign(g,k);m=g}h.z[i]=z;return m}
-document.addEventListener('keydown',e=>{if(/^[1-4]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('.dlg')&&!e.target.closest('input,textarea,select')){const b=$(`#after [data-r="${e.key-1}"]`);if(b)b.click()}});
+document.addEventListener('keydown',e=>{if(/^[1-4]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&![...document.querySelectorAll('.dlg,[aria-modal=true]')].some(x=>x.offsetWidth)&&!e.target.closest('input,textarea,select')){const b=$(`#after [data-r="${e.key-1}"]`);if(b){e.preventDefault();b.click()}}});
 return{pick,bar,none,prog,on,after,fix,set(i,s){SR[i]=s;skipped.delete(i);save()},skip(i){skipped.add(i)},load(v){SR=v||{};save()},get:()=>SR}};
 {
 if(!window.wsAdd)window.wsAdd=function(){};
@@ -62,20 +63,33 @@ const SECT=CFG.topics,nf=n=>String(Math.round(n*100)/100);
 const C={},CO={};
 {const DUP=DATA.DUP||{},seen=new Set;for(const [t] of SECT)for(const p of P)for(const s of p.s){const q=s.q.map(i=>DUP[i]||i).filter(i=>(Q[i].k||s.k)==t&&!seen.has(i));q.forEach(i=>seen.add(i));if(!q.length)continue;
  if(CFG.sharedCase==t){const c='case_'+q[0];C[c]={t,q,ins:s.ins};q.forEach(i=>CO[i]=c)}else q.forEach(i=>{C[i]={t,q:[i]};CO[i]=i})}}
+/* the same question asked in several papers is one card under the first id of its group; the wordings (v) take turns. all: every id, also those the first one already answers */
+const SM={},rep=i=>SM[i]||i;
+for(const g of DATA.SAME||[]){const m=g[0],all=g.map(x=>x.replace(/^-/,''));C[m].v=g.filter(x=>x[0]!='-');C[m].all=all;for(const x of all.slice(1)){SM[x]=m;CO[x]=m;delete C[x]}}
+/* f: in how many papers a card was asked */
+for(const p of P)for(const c of new Set(p.s.flatMap(s=>s.q.map(i=>CO[(DATA.DUP||{})[i]||i]))))if(C[c])C[c].f=(C[c].f||0)+1;
+/* scores and dates saved before questions were merged move to the card that stays: the latest one counts */
+{const R=store.get('srs',null);let ch=0;for(const x in SM){const m=SM[x],a=H[x],b=H[m];
+ if(a){if(!b||(a.t||0)>(b.t||0)){H[m]={n:(a.n||0)+(b&&b.n||0),p:a.p,t:a.t};if(R&&R[x])R[m]=R[x]}else b.n=(b.n||0)+(a.n||0);delete H[x];ch=1}
+ if(R&&R[x]){if(!R[m])R[m]=R[x];delete R[x];ch=1}}
+ if(ch){store.set('h',H);if(R)store.set('srs',R)}
+ const d=DR.study;if(d&&SM[d.card]){d.v=d.card;d.card=SM[d.card];store.set("drafts",DR)}}
+/* the wording for the next time, and the questions of the card on show */
+const vr=c=>{const v=C[c].v;return v?v[(H[c]?H[c].n:0)%v.length]:c},cq=d=>C[d.card].q.length>1?C[d.card].q:[d.v&&(C[d.card].all||[]).includes(d.v)?d.v:C[d.card].q[0]];
 function boldify(p,terms){let s=esc(p);for(const t of [...terms].sort((a,b)=>b.length-a.length)){const e=esc(t);if(e&&s.includes(e)&&!s.includes('<b>'+e))s=s.replace(e,'<b>'+e+'</b>')}return s}
 const full=id=>!!(H[id]&&H[id].p>=1);
 const needsSelf=q=>!!(q.pa.length||q.tr||q.draw||(!q.o.length));
-function ctxKey(){return view.m=='study'?'study':view.m=='paper'?'p:'+P[view.i].band:'ans'}
+function ctxKey(){return view.m=='study'?'study':view.m=='drill'?'drill':view.m=='paper'?'p:'+P[view.i].band:'ans'}
 function D(){const k=ctxKey();return DR[k]||(DR[k]={a:{},chk:{},mk:{}})}
 function saveD(){store.set('drafts',DR)}
 function A(id){if(view.m=='ans')return{c:Q[id].kc,f:'',p:[],t:[]};const d=D();return d.a[id]||(d.a[id]={c:[],f:'',p:[],t:[]})}
 function autoScore(q,a){if(!q.o.length)return null;const C=q.kc,U=a.c;if(!C.length)return U.length?0:1;
- const hit=U.filter(x=>C.includes(x)).length,bad=U.filter(x=>!C.includes(x)).length;return Math.max(0,Math.round(((hit-bad)/C.length)*2)/2)}
-const sScore0=id=>{const q=Q[id],U=A(id).c,K=q.kc;return !q.o.length?0:K.length?Math.max(0,(U.filter(x=>K.includes(x)).length-U.filter(x=>!K.includes(x)).length)/K.length)*4:U.length?0:4};
+ const hit=U.filter(x=>C.includes(x)).length,bad=U.filter(x=>!C.includes(x)).length;return hit==C.length&&!bad?1:(hit-bad)/C.length>=.5?.5:0}
+const sScore0=id=>{const q=Q[id],U=A(id).c,K=q.kc;if(!q.o.length)return 0;const hit=U.filter(x=>K.includes(x)).length,bad=U.length-hit;return hit==K.length&&!bad?4:K.length&&(hit-bad)/K.length>=.5?2:0};
 /* in Study every question is out of 4 and circled options count one by one */
 function sScore(id){const q=Q[id],d=D(),self=d.mk[id],au=q.o.length?sScore0(id):null;
  if(needsSelf(q)){if(self==null)return null;return au==null?self:(au+self)/2}return au}
-const cScore=c=>{const v=C[c].q.map(sScore);return v.some(x=>x==null)?null:Math.round(v.reduce((a,b)=>a+b,0)/v.length*2)/2};
+const cScore=c=>{const d=D0(),v=(d&&d.card==c?cq(d):C[c].q).map(sScore);return v.some(x=>x==null)?null:Math.round(v.reduce((a,b)=>a+b,0)/v.length*2)/2};
 function qScore(id){if(view.m=='study'){const x=sScore(id);return x==null?null:x/4}const q=Q[id],d=D(),a=A(id),au=autoScore(q,a),self=d.mk[id];
  if(needsSelf(q)&&q.o.length){if(self==null)return null;return (au+self)/2}
  if(needsSelf(q))return self==null?null:self;return au}
@@ -83,7 +97,8 @@ function qScore(id){if(view.m=='study'){const x=sScore(id);return x==null?null:x
 function home(){view={m:'home'};bar();
  const rows=P.map((p,i)=>{const b=BEST['p:'+p.band];return `<button class=pl onclick="openPaper(${i})"><span class=n>${i+1}.</span><span class=t><b>${esc(p.band)}</b><small>${esc(p.sub)}</small></span>${b?`<span class="r ${b.pct>=60?'g':'o'}">${b.pct}%</span>`:''}</button>`}).join('');
  $('#app').innerHTML=`<div class=home><h1>${CFG.subject}</h1><p class=h1b>${CFG.nth} credit test – open questions</p><p class=sub>Tap options to circle them and type your answers. Circled options are marked for you, and you mark your written answers against the green key. Made by Omar Elsharkawy.</p>
- <div class=card><h2>Study</h2><p class=sub style="margin:-4px 0 8px">One question at a time. Questions you miss come back, with Quick or Anki.</p><button class=pri onclick="openStudy()">${D0()?'Continue studying':'Start studying'}</button></div>
+ <div class=card><h2>Study</h2><p class=sub style="margin:-4px 0 8px">One question at a time. Questions you miss come back, with Quick or Anki. A question that was repeated in several papers is asked once.</p><button class=pri onclick="openStudy()">${D0()?'Continue studying':'Start studying'}</button>${dueNow()}</div>
+ <div class=card><h2>Circle drill</h2><p class=sub style="margin:-4px 0 8px">Only the questions where you circle the answer, by topic, with Quick or Anki.</p><button onclick="openDrill()">${DR.drill&&DR.drill.card?'Continue the drill':'Start the drill'}</button></div>
  <div class=card><h2>Practice papers</h2><div class=list>${rows}</div></div>
  <div class="card pg">${M.prog()}</div>
  <div class=card><h2>Case study help</h2><p class=sub style="margin:-4px 0 8px">${CFG.helpText}</p><div class=list><button class=pl onclick="openG('guide')"><span class=n>①</span><span class=t><b>How to solve a case study</b><small>${CFG.guideText}</small></span></button><button class=pl onclick="openG('cards')"><span class=n>②</span><span class=t><b>Reference range flashcards</b><small>${GD.rr.length} cards – tap to flip, missed cards come back</small></span></button><button class=pl onclick="openG('drill')"><span class=n>③</span><span class=t><b>N / ↑ / ↓ drill</b><small>random lab values to mark as normal, high or low</small></span></button></div></div>
@@ -120,7 +135,7 @@ function row(id){const q=Q[id],a=A(id),chk=isChk(id);const p=(q.svg||'')+(q.c&&v
  else if(q.o.length)right=`<div style="text-align:center;line-height:2.1">${optHtml(q,id,a)}</div>`+(chk&&q.kf?key(q.kf):'');
  else right=inp(id,q.draw?'d':'f',null,null,a.f,q.draw?'Describe your drawing in words':'')+(chk?key(q.kf):'');
  return `<tr><td class=p>${p}</td><td>${right}${markHtml(id)}</td></tr>`}
-function render(){if(view.m=='ans'){ansList();return}if(view.m=='study'){study();return}bar();const ps=view.m=='paper'?P[view.i]:null,d=D();const done=view.m=='paper'&&d.done;
+function render(){if(view.m=='ans'){ansList();return}if(view.m=='study'){study();return}if(view.m=='drill'){drill();return}bar();const ps=view.m=='paper'?P[view.i]:null,d=D();const done=view.m=='paper'&&d.done;
  const band=view.m=='paper'?`<div class="band ${done?'key':'blank'}"><b>${done?'ANSWER KEY':'PRACTICE PAPER'} · ${esc(ps.band)}</b> – ${esc(ps.sub)}</div>`:'';
  const hdr=`<div class=hdr><div class=cap>Fill in with <b>CAPITAL LETTERS!</b></div><div class=mid>${CFG.subject}<br><span class=t>${CFG.nth} credit test</span><br>Open questions – <b><i>General Medicine</i></b></div><div class=ver>${esc(ps.ver)}</div></div>
  <div class=ngd><span>Name: ……………………………</span><span>Group: …………</span><span>Date: ${new Date().toLocaleDateString()}</span></div>`;
@@ -132,12 +147,12 @@ function render(){if(view.m=='ans'){ansList();return}if(view.m=='study'){study()
 
  $('#app').innerHTML=`<div class=paper>${band}${hdr}${secs}${foot}<p class=note>Made by Omar Elsharkawy · answer keys written with AI, no teacher has checked them, so check anything surprising against your lectures.</p></div>`;
  if(done)resUpd();scoreBar()}
-function bar(){$('#bs').innerHTML=view.m=='home'?'':view.m=='g'||view.m=='ans'||view.m=='study'?`<button onclick="home()">Home</button>`:`<span class=score id=sc></span> <button onclick="home()">Home</button>`}
+function bar(){$('#bs').innerHTML=view.m=='home'?'':view.m=='g'||view.m=='ans'||view.m=='study'||view.m=='drill'?`<button onclick="home()">Home</button>`:`<span class=score id=sc></span> <button onclick="home()">Home</button>`}
 function totals(){const ids=sections().flatMap(s=>s.q);const sc=ids.map(qScore);const got=sc.filter(x=>x!=null);return {n:ids.length,marked:got.length,pts:got.reduce((a,b)=>a+b,0),pending:ids.filter((id,i)=>isChk(id)&&sc[i]==null).length}}
 function scoreBar(){const e=$('#sc');if(!e)return;const t=totals();e.style.display=t.marked||t.pending?'':'none';e.textContent=`${t.pts.toFixed(1).replace('.0','')} / ${t.n}${t.pending?` · ${t.pending} to self-mark`:''}`}
 function resUpd(){const t=totals(),pct=Math.round(100*t.pts/t.n),e=$('#res');if(!e)return;
  e.innerHTML=t.pending?`Mark your ${t.pending} written answer${t.pending>1?'s':''} with ✓ / ½ / ✗ to get your score. So far: <b>${t.pts.toFixed(1).replace('.0','')} / ${t.n}</b>`:`Score: <b>${t.pts.toFixed(1).replace('.0','')} / ${t.n} (${pct}%)</b> – ${pct>=60?'pass at the usual 60% mark':'below the usual 60% pass mark'}.`;
- if(!t.pending){BEST['p:'+P[view.i].band]={pct,t:Date.now()};store.set('best',BEST)}}
+ if(!t.pending){BEST['p:'+P[view.i].band]={pct,t:Date.now()};store.set('best',BEST);const n=missed().length;if(n)e.innerHTML+=`<div class=act><button class=pri id=pm onclick="practise()">Practise the ${n==1?'question':n+' questions'} you missed</button></div>`}}
 /* ---------- all answers, with search ---------- */
 function openAns(){view={m:'ans',q:'',t:''};bar();
  $('#app').innerHTML=`<div class=paper><div class="band key"><b>ALL QUESTIONS WITH ANSWERS</b> – search or pick a topic</div><div class=srch><input id=aq type=search placeholder="Search, for example: ${esc(CFG.example)}" aria-label="Search questions and answers" oninput="view.q=this.value;ansList()"><select id=at aria-label="Topic" onchange="view.t=this.value;ansList()"><option value="">All topics</option>${SECT.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('')}</select><span id=an></span></div><div id=al></div><div class=foot><button onclick="home()">Back</button></div></div>`;ansList();scrollTo(0,0)}
@@ -145,43 +160,90 @@ const fold=t=>String(t).toLowerCase().replace(/ae|æ/g,'e').replace(/oe|œ/g,'e'
 function hay(id,ins){const q=Q[id];return fold([q.p,q.c||'',ins||'',q.o.join(' '),q.kf||'',q.pa.join(' '),q.kp.join(' '),JSON.stringify(q.tr||''),JSON.stringify(q.kt||''),(q.ud||[]).join(' ')].join(' '))}
 function ansList(){const w=fold(view.q).split(/\s+/).filter(Boolean);let n=0,h='';
  for(const [k,t] of SECT){if(view.t&&view.t!=k)continue;const seen=new Set();let rows='';
-  for(const p of P)for(const s of p.s){let first=true;for(const id0 of s.q){const id=(DATA.DUP||{})[id0]||id0;if(topicOf(id,s)!=k||seen.has(id))continue;const x=hay(id,s.ins);if(!w.every(y=>x.includes(y)))continue;seen.add(id);n++;
+  for(const p of P)for(const s of p.s){let first=true;for(const id0 of s.q){let id=(DATA.DUP||{})[id0]||id0;const r=rep(id),fit=i=>{const x=hay(i,s.ins);return w.every(y=>x.includes(y))};if(topicOf(id,s)!=k||seen.has(r))continue;if(fit(r))id=r;else if(!fit(id))continue;seen.add(r);n++;
    if(s.ins&&first)rows+=`<tr><td colspan=2><b>Case study (${esc(p.band)}):</b> ${esc(s.ins)}</td></tr>`;first=false;rows+=row(id)}}
   if(rows)h+=`<div class=sec><span><b>${esc(t)}</b></span></div><table class="q ro"><tbody>${rows}</tbody></table>`}
  $('#al').innerHTML=h||'<p>No questions match.</p>';$('#an').textContent=n+' question'+(n==1?'':'s')}
 /* ---------- actions ---------- */
-function tog(id,j){const a=A(id),k=a.c.indexOf(j),el=event.target;if(Q[id].ud&&k<0){const p=j^1,pk=a.c.indexOf(p);if(pk>=0){a.c.splice(pk,1);el.parentNode.querySelectorAll('.op').forEach(s=>{if(s!==el)s.classList.remove('cir')})}}if(k<0)a.c.push(j);else a.c.splice(k,1);saveD();el.classList.toggle('cir')}
+function tog(id,j){const a=A(id),k=a.c.indexOf(j),el=event.target;if(Q[id].ud&&k<0){const p=j^1,pk=a.c.indexOf(p);if(pk>=0){a.c.splice(pk,1);el.parentNode.querySelectorAll('.op').forEach(s=>{if(s!==el)s.classList.remove('cir')})}}if(k<0)a.c.push(j);else a.c.splice(k,1);saveD();el.classList.toggle('cir');if(event.type=='click'&&event.detail)el.blur()}
 function typ(el){const a=A(el.dataset.id),k=el.dataset.k,i=+el.dataset.i,j=+el.dataset.j,v=el.value;
  if(k=='f'||k=='d')a.f=v;else if(k=='p')a.p[i]=v;else{(a.t[i]||(a.t[i]=[]))[j]=v}saveD();if(el.tagName=='TEXTAREA'){el.style.height='auto';el.style.height=el.scrollHeight+2+'px'}}
 /* the latest share of the points per question; a case also gets the average of its questions */
 function log(id,p){const h=H[id]||{n:0};h.n++;h.p=p;h.t=Date.now();H[id]=h}
 function logCase(id){const c=CO[id];if(c&&c!=id){const v=C[c].q.filter(i=>H[i]);if(v.length==C[c].q.length)log(c,v.reduce((a,i)=>a+H[i].p,0)/v.length)}}
-function hist(id0){if(view.m=='study')return;const s=qScore(id0),id=(DATA.DUP||{})[id0]||id0;if(s!=null){log(id,s);logCase(id);store.set('h',H);const d=D();if(!(d.lg=d.lg||{})[id0]){d.lg[id0]=1;saveD();window.wsAdd(id0,s)}}}
+function hist(id0){if(view.m=='study')return;const s=qScore(id0),id=rep((DATA.DUP||{})[id0]||id0);if(s!=null){log(id,s);logCase(id);store.set('h',H);const d=D();if(!(d.lg=d.lg||{})[id0]){d.lg[id0]=1;saveD();window.wsAdd(id0,s)}}}
 function mark(id,v){const d=D();d.mk[id]=v;saveD();hist(id);const y=scrollY;render();scrollTo(0,y)}
 
+const missed=()=>{const m=new Set;for(const s of sections())for(const i0 of s.q){const x=qScore(i0);if(x!=null&&x<.75)m.add(CO[(DATA.DUP||{})[i0]||i0])}return[...m]};
+function practise(){const l=missed();l.forEach((c,j)=>M.set(c,Object.assign({ivl:1,ease:2.5,lapses:0},M.get()[c],{grad:false,step:0,due:j})));store.set('st',TK.filter(k=>SO().includes(k)||l.some(c=>C[c].t==k)));const d=D0();if(d&&(d.show||blankCard(d))){delete DR.study}openStudy()}
 function finish(){const d=D();d.done=true;saveD();sections().forEach(s=>s.q.forEach(hist));render();const r=$('#res');if(r)r.scrollIntoView({block:'center'});scrollTo(0,0)}
 function redo(){delete DR[ctxKey()];saveD();render();scrollTo(0,0)}
 
 /* ---------- study: one card at a time, Quick or Anki (srs.js) ---------- */
-const TK=SECT.map(x=>x[0]),TN=Object.fromEntries(SECT),SO=()=>{const t=store.get('st',TK).filter(x=>TK.includes(x));return t},pool=()=>Object.keys(C).filter(i=>SO().includes(C[i].t));
+const TK=SECT.map(x=>x[0]),TN=Object.fromEntries(SECT),SO=()=>store.get('st',TK).filter(x=>TK.includes(x)),DO=()=>store.get('dt',TK).filter(x=>TK.includes(x));
+/* oo: only what is not fully right yet, mr: most repeated questions first; every: 1 while a reset runs over the whole topic */
+let every=0;const only=l=>store.get('oo',0)&&!every?l.filter(i=>!full(i)):l,rank=()=>store.get('mr',0)?i=>C[i.replace('~c','')]?.f||0:null;
+const pool=()=>only(Object.keys(C).filter(i=>SO().includes(C[i].t)));
 const S1={get:store.get,set:store.set},D0=()=>{const d=DR.study;return d&&C[d.card]?d:null};
-const M=window.PROGO_SRS({S:S1,H:()=>H,esc,nf,T:TN,TK,topic:i=>C[i].t,max:()=>4,grid:2,pass:CFG.pass,need:CFG.need,ids:pool,all:()=>Object.keys(C),cur:()=>{const d=D0();return d&&d.show?d.card:null},score:i=>cScore(i),key:i=>C[i].q.map(x=>[Q[x].kc,Q[x].kf,Q[x].kp,Q[x].kt]),guess:()=>({}),keep:()=>null});
-function on(again){M.on(()=>{const ids=new Set(pool());for(const c of ids)if(C[c].q.length>1&&!H[c]&&C[c].q.every(i=>H[i])){C[c].q.forEach(i=>delete H[i]);store.set('h',H)}again()},()=>{})}
-function newCard(not){const c=M.pick(not);if(c)DR.study={card:c,a:{},chk:{},mk:{}};else delete DR.study;saveD()}
-/* keep the card on show unless it left the chosen topics or is not due any more */
-function fresh(){const d=D0(),s=d&&M.get()[d.card];if(!d||(!d.show&&(!pool().includes(d.card)||(s&&s.due>Date.now()))))newCard()}
-function openStudy(){view={m:'study'};fresh();study();scrollTo(0,0)}
+const blankCard=d=>!Object.values(d.a||{}).some(a=>a.c.length||a.f||a.p.some(Boolean)||a.t.some(r=>r&&r.some(Boolean)));
+const tbtn=f=>t=>`<button class=tb1 onclick="${f}('${t}')" aria-label="Study only ${esc(TN[t])}">Study</button>`;
+const M=window.PROGO_SRS({S:S1,H:()=>H,esc,nf,T:TN,TK,topic:i=>C[i].t,max:()=>4,grid:2,pass:CFG.pass,need:CFG.need,btn:tbtn('studyTopic'),rank,ids:pool,all:()=>Object.keys(C),cur:()=>{const d=D0();return d&&d.show?d.card:null},score:i=>cScore(i),key:i=>C[i].q.map(x=>[Q[x].kc,Q[x].kf,Q[x].kp,Q[x].kt]),guess:()=>({}),keep:()=>null});
+/* the last answered card, to take it back; ids: every score it wrote */
+let UN=null;
+const remember=(G,card,ids,st)=>{const s=G.get()[card];UN={v:view.m,card,s:s&&{...s},h:ids.map(i=>[i,H[i]&&{...H[i]}]),st:JSON.parse(JSON.stringify(st))}};
+/* topic choice, reset and undo are the same in Study and in the circle drill. key: where the topics are kept, G: its PROGO_SRS, n(t): cards in a topic */
 let topOpen=false;
-function study(){bar();const d=D0(),c=d&&C[d.card],due=d&&(d.show||!M.get()[d.card]||M.get()[d.card].due<=Date.now()),tot=t=>Object.values(C).filter(x=>x.t==t).length;
- $('#app').innerHTML=`<div class=stu>${M.bar()}<p class=s><button class=lnk id=chs aria-expanded=${topOpen}>Choose topics</button></p><div class=panel id=ch ${topOpen?'':'hidden'}>${SECT.map(([k,t])=>`<label><input type=checkbox data-t=${k} ${SO().includes(k)?'checked':''}>${esc(t)}<i>${tot(k)}</i></label>`).join('')}</div>
- ${c&&due?`<div class="paper one"><div class=sec><span>${c.ins?`<b>Case study.</b> ${esc(c.ins)}`:`<b>${esc(TN[c.t])}</b>`}</span></div><table class="q${d.show?' ro':''}"><tbody>${c.q.map(row).join('')}</tbody></table></div>${d.show?'<div id=after></div>':'<div class=act><button class=pri id=sw>Check my answer</button><button id=sk>Skip</button></div>'}`:M.none()}${M.prog()}</div>`;
- on(()=>{fresh();study()});
+const say=(l,n)=>TK.every(k=>l.includes(k)||!n(k))?'all':l.length?l.map(k=>esc(TN[k])).join(', '):'none';
+const topics=(l,n)=>`<p class=s>Topics: <b>${say(l,n)}</b>${store.get('oo',0)?', only what you have not got fully right':''}. <button class=lnk id=chs aria-expanded=${topOpen}>Choose topics</button>${UN&&UN.v==view.m?'<button class=lnk id=un>Undo last answer</button>':''}</p><div class=panel id=ch ${topOpen?'':'hidden'}>${SECT.filter(([k])=>n(k)).map(([k,t])=>`<label><input type=checkbox data-t=${k} ${l.includes(k)?'checked':''}>${esc(t)}<i>${n(k)}</i></label>`).join('')}<label class=ool><input type=checkbox id=oo ${store.get('oo',0)?'checked':''}><span>Only questions I have not got fully right yet</span></label><label><input type=checkbox id=mr ${store.get('mr',0)?'checked':''}><span>Most repeated questions first</span></label></div>`;
+function wireTop(key,G,again,back){G.on(()=>{for(const c in C)if(C[c].q.length>1&&!H[c]&&C[c].q.every(i=>H[i])){C[c].q.forEach(i=>delete H[i]);store.set('h',H)}again()},()=>{});
+ const r=$('#srr'),f=r&&r.onclick;if(f)r.onclick=()=>{const go=r.dataset.c;every=1;try{f()}finally{every=0}if(go){UN=null;again()}};
  $('#chs').onclick=()=>{topOpen=!topOpen;$('#ch').hidden=!topOpen;$('#chs').setAttribute('aria-expanded',topOpen)};
- $('#ch').onchange=()=>{store.set('st',[...document.querySelectorAll('#ch [data-t]:checked')].map(x=>x.dataset.t));fresh();const y=scrollY;study();scrollTo(0,y)};
+ $('#ch').onchange=()=>{store.set(key,[...document.querySelectorAll('#ch [data-t]:checked')].map(x=>x.dataset.t));store.set('oo',$('#oo').checked?1:0);store.set('mr',$('#mr').checked?1:0);const y=scrollY;again();scrollTo(0,y)};
+ const u=$('#un');if(u)u.onclick=()=>{const x=UN;UN=null;G.set(x.card,x.s);if(!x.s)delete G.get()[x.card],store.set('srs',G.get());for(const[i,h]of x.h)if(h)H[i]=h;else delete H[i];store.set('h',H);x.st.re=1;back(x.st);saveD();again();scrollTo(0,0)}}
+const allRight=l=>store.get('oo',0)&&l.length?'<div class=panel><b>All done here.</b><p>You got every question in these topics fully right. Choose other topics, or untick “Only questions I have not got fully right yet”.</p></div>':'';
+const often=c=>C[c].f>1?` In ${C[c].f} practice papers.`:'';
+function dueNow(){const now=Date.now(),R=M.get(),n=pool().filter(i=>R[i]&&R[i].due<=now).length;return n?`<span class=due>${n} due now</span>`:''}
+function newCard(not){const c=M.pick(not);if(c)DR.study={card:c,v:vr(c),a:{},chk:{},mk:{}};else delete DR.study;saveD()}
+/* keep the card on show unless it left the chosen topics, is not due any more, or a more useful one was asked for */
+function fresh(){const d=D0(),s=d&&M.get()[d.card];if(!d||(!d.show&&!d.re&&(!pool().includes(d.card)||(s&&s.due>Date.now()))))newCard()}
+function openStudy(){view={m:'study'};fresh();study();scrollTo(0,0)}
+function studyTopic(t){store.set('st',[t]);openStudy()}
+function study(){bar();const d=D0(),c=d&&C[d.card],q=d?cq(d):[],due=d&&(d.show||d.re||!M.get()[d.card]||M.get()[d.card].due<=Date.now()),tot=t=>Object.values(C).filter(x=>x.t==t).length,self=q.filter(i=>needsSelf(Q[i]));
+ $('#app').innerHTML=`<div class=stu>${M.bar()}${topics(SO(),tot)}
+ ${c&&due?`<div class="paper one"><div class=sec><span>${c.ins?`<b>Case study.</b> ${esc(c.ins)}`:`<b>${esc(TN[c.t])}</b>`}</span></div><table class="q${d.show?' ro':''}"><tbody>${q.map(row).join('')}</tbody></table></div>${d.show?(self.some(i=>d.mk[i]!==4)?'<div class=act><button id=kn>I knew it all</button></div>':'')+'<div id=after></div>':'<div class=act><button class=pri id=sw>Check my answer</button><button id=sk>Skip</button></div>'}<p class=s>${often(d.card)}${!d.show&&self.length?' Short on time? Say the answer out loud, then check.':''}</p>`:allRight(SO())||M.none()}${M.prog()}</div>`;
+ wireTop('st',M,()=>{if(view.m=='study'){fresh();study()}},st=>{DR.study=st});
  if(!c||!due)return;
- if(d.show)next();else{$('#sw').onclick=()=>{d.show=1;c.q.forEach(i=>d.chk[i]=true);saveD();study();$('.paper.one').scrollIntoView({block:'start'})};$('#sk').onclick=()=>{M.skip(d.card);newCard(d.card);study();scrollTo(0,0)}}}
-function next(){const d=D0(),c=C[d.card],n=c.q.filter(i=>sScore(i)==null).length;if(n){$('#after').innerHTML=`<p class=sr-res>${c.q.length==1?'Give your written answer points from 0 to 4':`Give points for ${n} written answer${n==1?'':'s'}`} to go on.</p>`;return}
- M.after(st=>{c.q.forEach(i=>{const p=sScore(i)/4;log(i,p);window.wsAdd(i,p)});if(c.q.length>1)log(d.card,cScore(d.card)/4);store.set('h',H);M.set(d.card,st);newCard(d.card);study();scrollTo(0,0)})}
+ if(d.show){const k=$('#kn');if(k)k.onclick=()=>{self.forEach(i=>d.mk[i]=4);saveD();const y=scrollY;study();scrollTo(0,y)};next()}
+ else{$('#sw').onclick=()=>{d.show=1;q.forEach(i=>d.chk[i]=true);saveD();study();$('.paper.one').scrollIntoView({block:'start'})};$('#sk').onclick=()=>{M.skip(d.card);newCard(d.card);study();scrollTo(0,0)}}}
+function next(){const d=D0(),q=cq(d),n=q.filter(i=>sScore(i)==null).length;if(n){$('#after').innerHTML=`<p class=sr-res>${q.length==1?'Give your written answer points from 0 to 4':`Give points for ${n} written answer${n==1?'':'s'}`} to go on.</p>`;return}
+ M.after(st=>{const one=q.length==1;remember(M,d.card,one?[d.card]:[d.card,...q],d);q.forEach(i=>{const p=sScore(i)/4;log(one?d.card:i,p);if(!d.re)window.wsAdd(i,p)});if(!one)log(d.card,cScore(d.card)/4);store.set('h',H);M.set(d.card,st);newCard(d.card);study();scrollTo(0,0)})}
+/* Enter goes on in the circle drill; in Study Ctrl+Enter checks (Enter is a new line there) and Enter goes on. 1-9 circle in the drill */
+document.addEventListener('keydown',e=>{if(e.repeat||e.defaultPrevented||!['study','drill'].includes(view.m)||[...document.querySelectorAll('#ed,.dlg,[aria-modal=true]')].some(x=>x.offsetWidth))return;const mod=e.ctrlKey||e.metaKey,f=e.target.closest('input,textarea,select,button,[role=button],a'),c=$('#sw');
+ if(e.key=='Enter'){const b=c||$('#after #nx')||$('#after .sug');if(!b||f&&!mod||c&&view.m=='study'&&!mod)return;e.preventDefault();b.click()}
+ else if(view.m=='drill'&&c&&/^[1-9]$/.test(e.key)&&!mod&&!e.altKey&&!e.target.closest('input,textarea,select')){const b=document.querySelectorAll('.paper.one .op')[e.key-1];if(b){e.preventDefault();b.click()}}});
+
+/* ---------- circle drill: only the questions with something to circle, with the same Quick and Anki as Study.
+   K: drill card id -> {t topic, l wordings, x context}. A question that is only circles is the same card as in Study, so both share its date and score.
+   One that also has a written part (or belongs to a case) has its own entry, <id>~c, and only its circles count here. DR.drill = {card, v wording, a, chk, show} */
+const K={},circ=i=>Q[i].o.length&&Q[i].kc.length;
+for(const p of P)for(const s of p.s)for(const i0 of s.q){const i=(DATA.DUP||{})[i0]||i0;if(!circ(i))continue;const c=CO[i],one=C[c].q.length==1,all=one?C[c].all||[c]:[i],k=all.every(x=>!needsSelf(Q[x]))&&one?c:(one?c:i)+'~c',e=K[k]=K[k]||{t:C[c].t,l:[],x:{},c};
+ if(!e.l.includes(i)){e.l.push(i);
+ /* a case question needs the story and the lab values, which stand in the table of its first question */
+ e.x[i]=s.ins?s.ins+' '+s.q.filter(x=>Q[x].tr).flatMap(x=>Q[x].tr.flat().map(r=>r.replace(/\u200b/g,'').trim())).filter(r=>r&&!/^[.…]+$/.test(r)).join(', '):Q[i].c||''}}
+const kl=k=>K[k].l.filter(circ),dpool=()=>only(Object.keys(K).filter(k=>DO().includes(K[k].t)&&kl(k).length)),CD=()=>{const d=DR.drill;return d&&K[d.card]&&K[d.card].l.includes(d.v)&&circ(d.v)?d:null};
+const dvr=k=>{const l=kl(k);return l[(H[k]?H[k].n:0)%l.length]},fc=i=>{const x=sScore0(i);return x>3.999?4:x>=2?2:0};
+const M2=window.PROGO_SRS({S:S1,H:()=>H,esc,nf,T:TN,TK,topic:k=>K[k].t,max:()=>4,grid:2,pass:CFG.pass,need:CFG.need,btn:tbtn('drillTopic'),rank,ids:dpool,all:()=>Object.keys(K),cur:()=>{const d=CD();return d&&d.show?d.card:null},score:()=>fc(CD().v),key:k=>K[k].l.map(x=>Q[x].kc),guess:()=>({}),keep:()=>null});
+function newCirc(not){const k=M2.pick(not);if(k)DR.drill={card:k,v:dvr(k),a:{},chk:{},mk:{}};else delete DR.drill;saveD()}
+function freshCirc(){M2.load(M.get());const d=CD(),s=d&&M2.get()[d.card];if(!d||(!d.show&&!d.re&&(!dpool().includes(d.card)||(s&&s.due>Date.now()))))newCirc()}
+function openDrill(){view={m:'drill'};freshCirc();drill();scrollTo(0,0)}
+function drillTopic(t){store.set('dt',[t]);openDrill()}
+function drill(){bar();M2.load(M.get());const d=CD(),k=d&&K[d.card],id=d&&d.v,q=d&&Q[id],s=d&&M2.get()[d.card],due=d&&(d.show||d.re||!s||s.due<=Date.now()),tot=t=>Object.keys(K).filter(x=>K[x].t==t&&kl(x).length).length,f=d&&d.show?fc(id):0;
+ $('#app').innerHTML=`<div class=stu><h1>Circle drill</h1>${M2.bar()}${topics(DO(),tot)}
+ ${due?`<div class="paper one"><div class=sec><span><b>${esc(TN[k.t])}.</b> Circle the correct answer (Several can be correct).</span></div><table class="q${d.show?' ro':''}"><tbody><tr><td class=p>${k.x[id]?`<span class=ctx>${esc(k.x[id])}</span>`:''}${boldify(q.p,q.b)}</td><td><div style="text-align:center;line-height:2.1">${optHtml(q,id,A(id))}</div>${d.show?q.pa.map((l,i)=>key(l+' '+(q.kp[i]||''))).join('')+(q.kf?key(q.kf):'')+`<div class=mk>${ED[id]?'<span class=edtag>edited by you</span>':''}<button class=edb onclick="edit('${id}')">✎ Edit question or answer</button></div>`:''}</td></tr></tbody></table></div>${d.show?`<p class=s id=cres role=status>${f==4?'All right.':'Green is right, also where you did not circle it. Red is wrong.'}</p><div id=after></div>`:'<div class=act><button class=pri id=sw>Check</button><button id=sk>Skip</button></div><p class="s kb">Keys: 1 to 9 circle, Enter checks and goes on.</p>'}<p class=s>${often(k.c)}</p>`:allRight(DO())||M2.none()}${M2.prog()}</div>`;
+ $('.sr-est').remove();$('.sr-prog>.s').textContent='Your latest scores on the circle questions.';
+ wireTop('dt',M2,()=>{if(view.m=='drill'){freshCirc();drill()}},st=>{DR.drill=st});if(!due)return;
+ if(d.show)M2.after(st=>{remember(M2,d.card,[d.card],d);log(d.card,f/4);store.set('h',H);if(!d.re)window.wsAdd(id,f/4);M2.set(d.card,st);newCirc(d.card);drill();scrollTo(0,0)});
+ else{$('#sw').onclick=()=>{d.show=1;d.chk[id]=true;saveD();drill();$('#after').scrollIntoView({block:'nearest'})};$('#sk').onclick=()=>{M2.skip(d.card);newCirc(d.card);drill();scrollTo(0,0)}}}
 
 function edRow(kind,a,b){if(kind=='o')return `<div class=er><input type=checkbox data-e=oc ${b?'checked':''} aria-label="Right answer"><input data-e=ot value="${esc(a)}"></div>`;
  return `<div class=er><input data-e=udn value="${esc(a)}"><select data-e=uda><option ${b?'selected':''}>↑</option><option ${b?'':'selected'}>↓</option></select></div>`}
@@ -241,7 +303,7 @@ function drNext(){newDrill();$('#gb').innerHTML=drillHtml()}
 function fcRestart(){FC=null;openG('cards')}
 function drAns(x){DRL.ans=x;DRL.n++;if(x==DRL.cur.c)DRL.ok++;$('#gb').innerHTML=drillHtml()}
 function clearD(){const b=$('#clr');if(!b.dataset.c){b.dataset.c=1;b.textContent='Tap again to clear';setTimeout(()=>{if(b){delete b.dataset.c;b.textContent='Clear my answers'}},3000);return}redo()}
-Object.assign(window,{openStudy,openAns,ansList,thmCycle,drNext,fcRestart,openG,fcFlip,fcAns,newDrill,drillHtml,drAns,edit,edAdd,closeEd,saveEdit,restoreEdit,openPaper,home,tog,typ,mark,finish,redo,clearD,resetAll,store});
+Object.assign(window,{openDrill,drillTopic,studyTopic,practise,openStudy,openAns,ansList,thmCycle,drNext,fcRestart,openG,fcFlip,fcAns,newDrill,drillHtml,drAns,edit,edAdd,closeEd,saveEdit,restoreEdit,openPaper,home,tog,typ,mark,finish,redo,clearD,resetAll,store});
 Object.defineProperty(window,'view',{get:()=>view});
 thmApply();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',thmApply);
 home();
