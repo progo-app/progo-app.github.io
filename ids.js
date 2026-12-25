@@ -3,7 +3,7 @@
    The page remembers which permanent ID sat at each position. When the bank changes (questions added, removed,
    re-sorted or moved between topics), saved progress is moved to the questions' new positions automatically. */
 (function(){
-var KEYS=['srs','progo_exam','progo_x','progo_fix','progo_edit','progo_del'];
+var KEYS=['srs','progo_exam','progo_miss','progo_x','progo_fix','progo_edit','progo_del'];
 var IDRE=/^L[0-9A-Za-z]+_\d+$/;
 function norm(t){t=String(t==null?'':t).toLowerCase();try{t=t.normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu,' ')}catch(e){t=t.replace(/[^a-z0-9]+/g,' ')}return t.trim()}
 function h32(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
