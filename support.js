@@ -5,7 +5,7 @@ var MOCK=!!window.PROGO_SUPPORT_MOCK;
 var URL='https://xfiqxgmlespbsjtixlwp.supabase.co',KEY='sb_publishable_UF8zB136KK_fF0F66xqjWQ_dKUuGtof';
 var COFFEE='https://buymeacoffee.com/progoapp';
 var MAX_FILES=10,MAX_MB=15,TYPES=/\.(pdf|jpe?g|png|heic|heif|webp|docx?|pptx?|txt)$/i;
-var SUBJECTS=['Anatomy','Biochemistry','Biology','Dermatology','Epidemiology','First aid','Histology','Hygiene','Internal Medicine','Medical Chemistry','Medical Ecology','Medical Ethics','Medical Informatics','Microbiology','Neurology','Nuclear Medicine','Nursing Care','Pathological Anatomy','Pathophysiology','Pharmacology','Physiology','Psychology','Slovak','Social Medicine','Surgery'];
+var SUBJECTS=['Anatomy','Biochemistry','Biology','Dentistry','Dermatology','Epidemiology','First aid','Histology','Hygiene','Internal Medicine','Medical Chemistry','Medical Ecology','Medical Ethics','Medical Informatics','Microbiology','Neurology','Nuclear Medicine','Nursing Care','Pathological Anatomy','Pathophysiology','Pharmacology','Physiology','Psychology','Slovak','Social Medicine','Surgery'];
 
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function user(){try{return localStorage.getItem('progo_acct')==='user'&&localStorage.getItem('progo_sync_user')||''}catch(e){return''}}
