@@ -1,0 +1,19 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://xfiqxgmlespbsjtixlwp.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="shortcut icon" href=../favicon.ico><link rel=icon type=image/svg+xml href=../r-favicon.svg><link rel=icon type=image/png sizes=32x32 href=../r-favicon-32.png><link rel=manifest href=manifest.webmanifest><link rel=apple-touch-icon href=../r-180.png><meta name=apple-mobile-web-app-capable content=yes><meta name=mobile-web-app-capable content=yes><meta name=theme-color content="#263238"><title>PROGO – Pathophysiology 1 CT2 open questions</title><link rel=stylesheet href=../open.css></head><body>
+<div class="bar top"><b class=brand>PROGO</b><button id=thm onclick="thmCycle()" title="Light / dark mode" aria-label="Light or dark mode">Theme</button><span class=sp></span><span id=bs></span></div>
+<div class=wrap id=app><p>Loading…</p></div>
+<script>window.PROGO_APP='pathophysct2open';window.PROGO_POS2SID=new Proxy({},{get:(t,k)=>k});</script>
+<script src=data.js></script>
+<script>
+function progoReport(k,id,q,d){try{if(navigator.onLine===false)return;const K='pathophysct2open:reported';let R={};try{R=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const rk=k+'|'+id;if(R[rk])return;R[rk]=1;try{localStorage.setItem(K,JSON.stringify(R))}catch(e){}
+function sbPost(t,o){return fetch('https://xfiqxgmlespbsjtixlwp.supabase.co/rest/v1/'+t,{method:'POST',headers:{'apikey':'sb_publishable_UF8zB136KK_fF0F66xqjWQ_dKUuGtof','Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(o),keepalive:true})}const ua=navigator.userAgent||'';const os=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?(/Mobile/.test(ua)?'Android phone':'Android tablet'):/Windows/.test(ua)?'Windows computer':/Mac OS X|Macintosh/.test(ua)?'Mac':/CrOS/.test(ua)?'Chromebook':/Linux/.test(ua)?'Linux computer':'Unknown device';
+sbPost('progo_reports',{app:'Pathophysiology 1 CT2 open questions',kind:String(k).slice(0,40),qid:String(id).slice(0,20),question:String(q||'').slice(0,1500),detail:String(d||'').slice(0,1500),device:os}).catch(()=>{})}catch(e){}}
+</script>
+<script src=../open.js></script>
+<script>
+{const K='pathophysct2open:firstopen_sent';function sbPost(t,o){return fetch('https://xfiqxgmlespbsjtixlwp.supabase.co/rest/v1/'+t,{method:'POST',headers:{'apikey':'sb_publishable_UF8zB136KK_fF0F66xqjWQ_dKUuGtof','Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(o),keepalive:true})}const ua=navigator.userAgent||'';const os=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?(/Mobile/.test(ua)?'Android phone':'Android tablet'):/Windows/.test(ua)?'Windows computer':/Mac OS X|Macintosh/.test(ua)?'Mac':/CrOS/.test(ua)?'Chromebook':/Linux/.test(ua)?'Linux computer':'Unknown device';
+const br=/Edg\//.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung Internet':/OPR\//.test(ua)?'Opera':/Firefox|FxiOS/.test(ua)?'Firefox':/CriOS|Chrome\//.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'other browser';
+let sent=false;try{sent=localStorage.getItem(K)==='1'}catch(e){sent=true}
+if(!sent&&navigator.onLine!==false){sbPost('progo_events',{app:'Pathophysiology 1 CT2 open questions',device:os,browser:br}).then(r=>{if(r.ok)try{localStorage.setItem(K,'1')}catch(e){}}).catch(()=>{})}}
+</script>
+<script src="../sync.js"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{})</script></body></html>
