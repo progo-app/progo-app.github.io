@@ -16,4 +16,4 @@ const br=/Edg\//.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung Internet':/O
 let sent=false;try{sent=localStorage.getItem(K)==='1'}catch(e){sent=true}
 if(!sent&&navigator.onLine!==false){sbPost('progo_events',{app:'Pathophysiology 1 CT2 open questions',device:os,browser:br}).then(r=>{if(r.ok)try{localStorage.setItem(K,'1')}catch(e){}}).catch(()=>{})}}
 </script>
-<script src="../sync.js"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{})</script></body></html>
+<script>window.PROGO_NEEDYOU={id:'pathophysiology1',name:'Pathophysiology 1',test:'Credit test 2',tests:['Credit test 1','Credit test 2']}</script><script src="../needyou.js"></script><script src="../sync.js"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{})</script></body></html>
