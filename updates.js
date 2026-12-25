@@ -2,6 +2,7 @@
    Each entry: d = date added, f = subject folder, t = 'new' | 'updated', n = short note.
    Year and subject come from where the link sits on the hub, so entries never need them. */
 var PROGO_UPDATES=[
+ {d:'2026-12-25',all:'All open-question tests',n:'show only what you don\'t know yet, undo, exam date with a daily count, study one topic, practise what you missed; repeated questions count once'},
  {d:'2026-12-25',all:'All multiple-choice tests',n:'repeated questions count once, pick only what you don\'t know yet, undo, exam date with a daily count, practise what you missed'},
  {d:'2026-12-25',f:'pathophysiology2-ct3-open',t:'new',n:'154 open questions with ECG strips, a circle drill, Quick, Anki and practice papers'},
  {d:'2026-12-25',f:'biochemistry1-ct1',t:'new',n:'new subject: 189 open questions, type or draw your answers'},
