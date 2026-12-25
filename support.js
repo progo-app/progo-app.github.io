@@ -5,7 +5,7 @@ var MOCK=!!window.PROGO_SUPPORT_MOCK;
 var URL='https://xfiqxgmlespbsjtixlwp.supabase.co',KEY='sb_publishable_UF8zB136KK_fF0F66xqjWQ_dKUuGtof';
 var COFFEE='https://buymeacoffee.com/progoapp';
 var MAX_FILES=10,MAX_MB=15,TYPES=/\.(pdf|jpe?g|png|heic|heif|webp|docx?|pptx?|txt)$/i;
-var SUBJECTS=['Anatomy','Biochemistry','Biology','First aid','Histology','Internal Medicine','Microbiology','Neurology','Nuclear Medicine','Pathological Anatomy','Pathophysiology','Pharmacology','Physiology','Surgery'];
+var SUBJECTS=['Anatomy','Biochemistry','Biology','Epidemiology','First aid','Histology','Hygiene','Internal Medicine','Medical Chemistry','Medical Ecology','Medical Ethics','Medical Informatics','Microbiology','Neurology','Nuclear Medicine','Nursing Care','Pathological Anatomy','Pathophysiology','Pharmacology','Physiology','Psychology','Social Medicine','Surgery'];
 
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function user(){try{return localStorage.getItem('progo_acct')==='user'&&localStorage.getItem('progo_sync_user')||''}catch(e){return''}}
@@ -58,7 +58,7 @@ function build(){
  '<label for=sp-pn>Anything I should know? (optional)</label><input type=text id=sp-pn maxlength=300 placeholder="e.g. answers are highlighted in yellow">'+
  '<button class=sp-btn id=sp-pu disabled>Send questions</button><div class="sp-bar sp-hide" id=sp-pb><i></i></div><div class=sp-msg id=sp-pm></div></div>'+
  // coffee
- '<div class="sp-b sp-hide" id=sp-cf><p>PROGO is free and will stay free. If it helped you pass something, you can buy me a coffee. It keeps me building new subjects. ☕</p>'+
+ '<div class="sp-b sp-hide" id=sp-cf><p>PROGO is free to use. If it helped you pass something, you can buy me a coffee. It keeps me building new subjects. ☕</p>'+
  '<a class="sp-btn sp-coffee" href="'+COFFEE+'" target=_blank rel=noopener>☕ Buy me a coffee</a><p class=sp-small style="margin-top:10px;text-align:center">Opens Buy Me a Coffee in a new tab.</p></div>'+
  '</div>';
  document.body.appendChild(ov);
