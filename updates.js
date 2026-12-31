@@ -15,9 +15,9 @@ var PROGO_UPDATES=[
  {d:'2026-12-25',f:'biology2-ct2',t:'new',n:'15 open tasks and 20 multiple choice questions'},
  {d:'2026-12-25',f:'pathophysiology1-ct1-open',t:'new',n:'451 open questions, now with a circle drill, no repeats in Study and faster ways to practise'},
  {d:'2026-12-25',f:'pathophysiology1-ct2-open',t:'new',n:'372 open questions, now with a circle drill, no repeats in Study and faster ways to practise'},
- {d:'2026-12-25',f:'dentistry-final',t:'new',n:'new subject: 88 practice questions in the Microsoft Forms style, sorted by the official week-by-week topics'},
+ {d:'2026-12-25',f:'dentistry-final',t:'new',n:'new subject: 87 practice questions in the Microsoft Forms style, sorted by the official week-by-week topics'},
  {d:'2026-12-25',f:'dermatology-ct',t:'new',n:'new subject: 277 practice questions with one right answer, sorted by the official week-by-week topics'},
- {d:'2026-12-25',f:'pharmacology1-ct',t:'new',n:'1624 practice questions for the credit tests, sorted by the official week-by-week topics'},
+ {d:'2026-12-25',f:'pharmacology1-ct',t:'new',n:'1621 practice questions for the credit tests, sorted by the official week-by-week topics'},
  {d:'2026-12-25',f:'neurology2-ct',t:'new',n:'415 practice questions with one right answer, sorted by the official week-by-week topics'},
  {d:'2026-12-25',f:'neurology2-yn',t:'new',n:'307 practice questions with Yes/No statements, sorted by the official week-by-week topics'},
  {d:'2026-12-25',f:'pharmacology2-final',t:'new',n:'new subject: 1203 practice questions for the final, plus 445 extra ones on Pharmacology 1'},
@@ -36,10 +36,10 @@ var PROGO_UPDATES=[
  {d:'2026-12-25',f:'pathophysiology2-ct3',t:'new',n:'106 practice questions on the heart and lungs, sorted by the official week-by-week topics'},
  {d:'2026-12-25',f:'pathophysiology2-ct4',t:'new',n:'211 practice questions on nerves, hormones, diabetes and digestion, sorted by the official week-by-week topics'},
  {d:'2026-12-23',f:'psychology-final',t:'new',n:'new subject: 116 practice questions, sorted by the official week-by-week topics'},
- {d:'2026-12-23',f:'pathoanatomy2-ct1',t:'new',n:'453 practice questions, sorted by the official week-by-week topics'},
- {d:'2026-12-23',f:'pathoanatomy2-ct2',t:'new',n:'264 practice questions, sorted by the official week-by-week topics'},
- {d:'2026-12-23',f:'microbiology1-ct',t:'new',n:'288 practice questions, sorted by the official week-by-week topics'},
- {d:'2026-12-23',f:'epidemiology-final',t:'new',n:'new subject: 334 practice questions, sorted by the official week-by-week topics'},
+ {d:'2026-12-23',f:'pathoanatomy2-ct1',t:'new',n:'451 practice questions, sorted by the official week-by-week topics'},
+ {d:'2026-12-23',f:'pathoanatomy2-ct2',t:'new',n:'263 practice questions, sorted by the official week-by-week topics'},
+ {d:'2026-12-23',f:'microbiology1-ct',t:'new',n:'287 practice questions, sorted by the official week-by-week topics'},
+ {d:'2026-12-23',f:'epidemiology-final',t:'new',n:'new subject: 333 practice questions, sorted by the official week-by-week topics'},
  {d:'2026-12-23',f:'internal2-ct',t:'new',n:'281 practice questions, sorted by the official week-by-week topics'},
  {d:'2026-12-23',f:'hygiene',t:'new',n:'new subject: 178 practice questions, sorted by the official week-by-week topics'},
  {d:'2026-12-23',f:'nursingcare2-final',t:'new',n:'new subject: 212 questions, 12 with pictures, covering Nursing Care 1 and 2 by the official topics'},
@@ -50,14 +50,14 @@ var PROGO_UPDATES=[
  {d:'2026-12-13',f:'social-medicine',t:'new',n:'new subject: 187 practice questions'},
  {d:'2026-12-13',f:'medical-ethics',t:'new',n:'new subject: 361 practice questions, in the Microsoft Forms style'},
  {d:'2026-12-12',f:'anatomy-ct3-pin',t:'new',n:'pin test practice: 726 cards from Dr J.V.\'s dissection videos'},
- {d:'2026-12-12',f:'neurology1-ct',t:'new',n:'new subject: 792 practice questions'},
+ {d:'2026-12-12',f:'neurology1-ct',t:'new',n:'new subject: 789 practice questions'},
  {d:'2026-12-12',f:'medical-chemistry-ct3',t:'new',n:'new subject: 23 new questions for credit test 3'},
  {d:'2026-12-10',f:'biology1-ct1',t:'new',n:'433 questions'},
  {d:'2026-12-10',f:'biology1-ct2',t:'updated',n:'+72 new questions: a 2026/27 practice paper'},
  {d:'2026-12-10',f:'medical-informatics-ct1',t:'new',n:'new subject'},
  {d:'2026-12-10',f:'medical-informatics-ct3',t:'new',n:'statistics, with histogram questions'},
  {d:'2026-12-09',f:'pathophysiology1-ct1',t:'new',n:'181 questions'},
- {d:'2026-12-09',f:'microbiology2-ct',t:'updated',n:'1148 questions, 4 options each'}
+ {d:'2026-12-09',f:'microbiology2-ct',t:'updated',n:'1147 questions, 4 options each'}
 ];
 (function(){
 var SHOW_DAYS=14,KEEP_DAYS=60,MIN_DAYS=2;
